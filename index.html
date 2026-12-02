@@ -63,6 +63,8 @@ textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--gold);ou
 .cal button.has::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;background:var(--gold);transform:rotate(45deg)}
 .cal button.today{border:2px solid var(--gold)}
 .cal button:disabled{opacity:.35}
+.upc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;font:16px/1.45 Lato,sans-serif;color:var(--ink);white-space:pre-wrap}
+.upc b{font-family:Corm;font-size:19px;font-weight:500}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 16px;font:500 21px Corm,serif;color:var(--ink);text-align:left}
 .back{background:none;border:0;color:var(--soft);font-size:16px;min-height:44px;padding:0;margin-top:8px}
 .tips li{font-size:19px;margin:12px 0;line-height:1.4}
@@ -168,9 +170,12 @@ var cur=todayIso();
 function hasEntry(e){if(!e)return false;for(var k in e){var v=e[k];if(k==="energy"){if(v&&v.some(Boolean))return true;}else if(v!==""&&v!=null)return true;}return false;}
 function entry(){return db.days[cur]||(db.days[cur]={});}
 function today(){
- var e=db.days[cur]||{};var isToday=cur===todayIso();
- var h='<div class="date"><button class="iconbtn" id="prev" aria-label="Previous day">&#8249;</button><h2 id="dh">'+(isToday?"Today":esc(nice(cur)))+'</h2><button class="iconbtn" id="next" aria-label="Next day"'+(isToday?" disabled":"")+'>&#8250;</button></div>';
+ var e=db.days[cur]||{};var isToday=cur===todayIso(),future=cur>todayIso();
+ var h='<div class="date"><button class="iconbtn" id="prev" aria-label="Previous day">&#8249;</button><h2 id="dh">'+(isToday?"Today":esc(nice(cur)))+'</h2><button class="iconbtn" id="next" aria-label="Next day">&#8250;</button></div>';
  h+='<p class="soft" style="text-align:center;margin:0">'+(isToday?esc(nice(cur)):'<button class="back" id="toToday">Back to today</button>')+'</p>';
+ h+='<label class="f"><span>Diary: appointments and plans</span><textarea rows="2" data-f="plans">'+esc(e.plans||"")+'</textarea></label>';
+ if(future){h+='<p class="soft">Add an appointment or plan for this day. The tracker opens on the day itself. To speak instead of typing, tap the box and then tap the <strong>microphone</strong> on your keyboard.</p><div class="status" id="status" aria-live="polite"></div>';}
+ else{
  h+='<p class="soft">Choose what to fill in. To speak instead of typing, tap a box and then tap the <strong>microphone</strong> on your keyboard.</p>';
  h+='<h3>Pain Level ~ AM</h3>'+faces("am","Pain level morning",PAIN,e.am);
  h+='<h3>Pain Level ~ PM</h3>'+faces("pm","Pain level evening",PAIN,e.pm);
@@ -180,14 +185,15 @@ function today(){
  var L="RATEENERGY",en=e.energy||[];
  for(var i=0;i<10;i++){if(i===4)h+='<span aria-hidden="true"></span>';h+='<button type="button" aria-pressed="'+(!!en[i])+'" aria-label="Energy box '+(i+1)+'" data-e="'+i+'">'+L[i]+'</button>';}
  h+='</div><button class="btn" id="saveDay">Save</button><div class="status" id="status" aria-live="polite"></div>';
+ }
  main.innerHTML=h;
  $("#prev").onclick=function(){var d=fromIso(cur);d.setDate(d.getDate()-1);cur=iso(d);today();};
- $("#next").onclick=function(){var d=fromIso(cur);d.setDate(d.getDate()+1);if(iso(d)<=todayIso()){cur=iso(d);today();}};
+ $("#next").onclick=function(){var d=fromIso(cur);d.setDate(d.getDate()+1);cur=iso(d);today();};
  var tt=$("#toToday");if(tt)tt.onclick=function(){cur=todayIso();today();};
  $$(".faces",main).forEach(function(g){g.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var k=g.dataset.key,v=+b.dataset.v,en=entry();en[k]=(en[k]===v)?null:v;$$("button",g).forEach(function(x){x.setAttribute("aria-checked",String(en[k]===+x.dataset.v));});save();});});
  $$("textarea[data-f]",main).forEach(function(t){t.addEventListener("input",function(){entry()[t.dataset.f]=t.value;later(save);});});
  $$(".energy button",main).forEach(function(b){b.onclick=function(){var en=entry();en.energy=en.energy||[false,false,false,false,false,false,false,false,false,false];var i=+b.dataset.e;en.energy[i]=!en.energy[i];b.setAttribute("aria-pressed",String(en.energy[i]));save();};});
- $("#saveDay").onclick=function(){flash(save()?"Saved":"Not saved. The phone storage may be full.");};
+ if(!future)$("#saveDay").onclick=function(){flash(save()?"Saved":"Not saved. The phone storage may be full.");};
 }
 
 /* ---------- Flare Plan ---------- */
@@ -234,19 +240,20 @@ function notes(){
 var view=new Date();view.setDate(1);
 function diary(){
  var y=view.getFullYear(),m=view.getMonth(),now=new Date(),t=todayIso();
- var atNow=(y===now.getFullYear()&&m===now.getMonth());
- var h='<div class="date"><button class="iconbtn" id="pm" aria-label="Previous month">&#8249;</button><h2>'+MONTHS[m]+' '+y+'</h2><button class="iconbtn" id="nm" aria-label="Next month"'+(atNow?" disabled":"")+'>&#8250;</button></div>';
- h+='<p class="soft" style="text-align:center">Days with a diamond have an entry. Tap a day to open it.</p><div class="cal">';
+ var h='<div class="date"><button class="iconbtn" id="pm" aria-label="Previous month">&#8249;</button><h2>'+MONTHS[m]+' '+y+'</h2><button class="iconbtn" id="nm" aria-label="Next month">&#8250;</button></div>';
+ h+='<p class="soft" style="text-align:center">Days with a diamond have an entry. Tap a day to open it or to add an appointment or plan.</p><div class="cal">';
  ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(function(d){h+='<div class="wd" aria-hidden="true">'+d+'</div>';});
  var first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
  for(var i=0;i<first;i++)h+='<span></span>';
  for(var d=1;d<=len;d++){var k=y+"-"+pad(m+1)+"-"+pad(d),has=hasEntry(db.days[k]);
-  h+='<button data-d="'+k+'" class="'+(has?"has ":"")+(k===t?"today":"")+'"'+(k>t?" disabled":"")+' aria-label="'+esc(nice(k))+(has?", has an entry":"")+'">'+d+'</button>';}
+  h+='<button data-d="'+k+'" class="'+(has?"has ":"")+(k===t?"today":"")+'"'+' aria-label="'+esc(nice(k))+(has?", has an entry":"")+'">'+d+'</button>';}
  h+='</div>';
+ var up=Object.keys(db.days).filter(function(k){return k>=t&&db.days[k].plans&&db.days[k].plans.trim();}).sort().slice(0,10);
+ if(up.length){h+='<h3>Coming up</h3>';up.forEach(function(k){h+='<button class="upc" data-d="'+k+'"><b>'+esc(nice(k))+'</b><br>'+esc(db.days[k].plans)+'</button>';});}
  main.innerHTML=h;
  $("#pm").onclick=function(){view.setMonth(view.getMonth()-1);diary();};
- $("#nm").onclick=function(){if(!atNow){view.setMonth(view.getMonth()+1);diary();}};
- $$(".cal button",main).forEach(function(b){b.onclick=function(){cur=b.dataset.d;go("today");};});
+ $("#nm").onclick=function(){view.setMonth(view.getMonth()+1);diary();};
+ $$(".cal button,.upc",main).forEach(function(b){b.onclick=function(){cur=b.dataset.d;go("today");};});
 }
 
 /* ---------- More ---------- */
@@ -276,6 +283,7 @@ function look(){
   $("#range").textContent=(a?nice(a):"")+" to "+(b?nice(b):"");
   if(!keys.length){$("#list").innerHTML='<p class="soft">No entries for these dates.</p>';return;}
   $("#list").innerHTML=keys.map(function(k){var e=db.days[k],r="";
+   if(e.plans)r+="<dt>Diary</dt><dd>"+esc(e.plans)+"</dd>";
    if(e.am!=null)r+="<dt>Pain Level ~ AM</dt><dd>"+PAIN[e.am]+"</dd>";
    if(e.pm!=null)r+="<dt>Pain Level ~ PM</dt><dd>"+PAIN[e.pm]+"</dd>";
    FIELDS.forEach(function(f){if(e[f[0]])r+="<dt>"+esc(f[1])+"</dt><dd>"+esc(e[f[0]])+"</dd>";});

@@ -1,4 +1,4 @@
-const CACHE = 'ahh-pain-v2';
+const CACHE = 'ahh-pain-v3';
 const FILES = ['/', '/index.html', '/pain-manifest.json', '/pain-icon.png', '/b.png', '/corm.woff2', '/lato.woff2', '/lato-bold.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
