@@ -1,1746 +1,347 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Pain Journal — BFH</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Managing Your Pain</title>
+<meta name="theme-color" content="#F8F4EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pain Journal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="pain-manifest.json">
 <link rel="apple-touch-icon" href="pain-icon.png">
-<meta name="theme-color" content="#B08D3F">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Pain Journal">
+<link rel="icon" href="pain-icon.png">
 <style>
-/* ── RESET ─────────────────────────────── */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-/* ── BODY / BINDING ─────────────────────── */
-body {
-  background: #4B3B5E;
-  min-height: 100vh;
-  font-family: Georgia, 'Times New Roman', serif;
-  color: #3B3733;
-}
-
-/* ── BOOK ───────────────────────────────── */
-.book {
-  max-width: 480px;
-  margin: 0 auto;
-  min-height: 100vh;
-  background: #FAF6EF;
-  border-left: 10px solid #B08D3F;
-  box-shadow: 6px 0 40px rgba(0,0,0,0.55), -2px 0 10px rgba(0,0,0,0.2);
-  position: relative;
-}
-
-/* ── COVER ──────────────────────────────── */
-#cover {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 32px;
-  text-align: center;
-}
-#cover.gone { display: none; }
-
-.cover-icon {
-  width: 110px; height: 110px;
-  border-radius: 22px;
-  box-shadow: 0 6px 28px rgba(176,141,63,0.45);
-  margin-bottom: 30px;
-}
-.cover-title {
-  font-size: 34px;
-  font-style: italic;
-  color: #4B3B5E;
-  letter-spacing: 1px;
-  margin-bottom: 6px;
-}
-.cover-by {
-  font-size: 11px;
-  color: #6C6559;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  margin-bottom: 28px;
-}
-.cover-rule {
-  width: 56px; height: 2px;
-  background: #B08D3F;
-  margin: 0 auto 28px;
-}
-.cover-date {
-  font-size: 16px;
-  color: #B08D3F;
-  font-style: italic;
-  margin-bottom: 48px;
-}
-.cover-btn {
-  background: #B08D3F;
-  color: #FAF6EF;
-  border: none;
-  padding: 14px 36px;
-  font-family: Georgia, serif;
-  font-size: 15px;
-  letter-spacing: 1.5px;
-  cursor: pointer;
-  border-radius: 2px;
-  transition: background 0.2s;
-  -webkit-tap-highlight-color: transparent;
-}
-.cover-btn:active { background: #957634; }
-
-/* ── APP ────────────────────────────────── */
-#app { display: none; }
-#app.open { display: block; }
-
-/* ── BOTTOM NAV ─────────────────────────── */
-.nav {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  max-width: 480px;
-  margin: 0 auto;
-  display: flex;
-  border-top: 2px solid #B08D3F;
-  background: #FAF6EF;
-  z-index: 20;
-  padding-bottom: env(safe-area-inset-bottom, 0);
-}
-.nav-btn {
-  flex: 1;
-  padding: 13px 0;
-  background: none;
-  border: none;
-  color: #6C6559;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  font-family: Georgia, serif;
-  cursor: pointer;
-  transition: color 0.2s;
-  -webkit-tap-highlight-color: transparent;
-}
-.nav-btn.active {
-  color: #B08D3F;
-  font-style: italic;
-}
-@media (max-width: 420px) {
-  .nav-btn { font-size: 10px; letter-spacing: 0.3px; }
-}
-
-/* ── PANELS ─────────────────────────────── */
-.panel { display: none; padding-bottom: 80px; }
-.panel.active { display: block; }
-
-/* ── PAGE HEADER ────────────────────────── */
-.page-header {
-  padding: 22px 20px 14px 20px;
-  border-bottom: 1px solid #DBC79A;
-  margin-bottom: 24px;
-}
-.page-header-sub {
-  font-size: 11px;
-  color: #6C6559;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-.page-header-title {
-  font-size: 22px;
-  font-style: italic;
-  color: #4B3B5E;
-}
-
-/* ── JOURNAL BODY ───────────────────────── */
-.journal-body {
-  padding: 0 20px;
-}
-
-.section { margin-bottom: 28px; }
-
-.section-title {
-  font-size: 10px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #B08D3F;
-  margin-bottom: 12px;
-}
-.input-label {
-  font-size: 12px;
-  color: #6C6559;
-  font-style: italic;
-  margin-bottom: 6px;
-  display: block;
-}
-.divider {
-  height: 1px;
-  background: #DBC79A;
-  margin: 4px 0 24px;
-}
-
-/* ── PAIN PICKER ────────────────────────── */
-.pain-picker { display: flex; gap: 8px; justify-content: center; }
-.pain-btn {
-  flex: 1;
-  aspect-ratio: 1;
-  max-width: 56px;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  font-size: 26px;
-  cursor: pointer;
-  transition: all 0.15s;
-  padding: 4px;
-  line-height: 1;
-  -webkit-tap-highlight-color: transparent;
-}
-.pain-btn.selected {
-  border-color: #B08D3F;
-  background: #F1EBDE;
-}
-.pain-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 9px;
-  color: #6C6559;
-  margin-top: 3px;
-  font-style: italic;
-}
-
-/* ── MOOD ───────────────────────────────── */
-.mood-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.mood-btn {
-  flex: 1;
-  min-width: calc(33% - 6px);
-  padding: 8px 4px;
-  border: 1px solid #DBC79A;
-  border-radius: 3px;
-  background: #FFFDF9;
-  color: #3B3733;
-  font-size: 11px;
-  cursor: pointer;
-  text-align: center;
-  font-family: Georgia, serif;
-  transition: all 0.15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.mood-btn .mood-emoji { font-size: 18px; display: block; margin-bottom: 2px; }
-.mood-btn.selected { border-color: #B08D3F; background: #F1EBDE; color: #3B3733; }
-
-/* ── STARS ──────────────────────────────── */
-.star-btn {
-  font-size: 22px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  opacity: 0.2;
-  transition: opacity 0.15s;
-  padding: 2px;
-  -webkit-tap-highlight-color: transparent;
-}
-.star-btn.active { opacity: 1; }
-
-/* ── SPOONS ─────────────────────────────── */
-.spoons-row { display: flex; gap: 5px; margin-bottom: 6px; }
-.spoon-box {
-  flex: 1;
-  aspect-ratio: 1;
-  max-width: 36px;
-  border: 1px solid #DBC79A;
-  border-radius: 3px;
-  background: #FFFDF9;
-  cursor: pointer;
-  transition: all 0.15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.spoon-box.used { background: #B08D3F; border-color: #B08D3F; }
-.spoons-label { font-size: 11px; color: #6C6559; font-style: italic; }
-
-/* ── TEXTAREAS — lined paper ────────────── */
-textarea, .short-input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid #DBC79A;
-  color: #3B3733;
-  font-size: 15px;
-  font-family: Georgia, 'Times New Roman', serif;
-  padding: 4px 0;
-  line-height: 1.75;
-  resize: none;
-  transition: border-color 0.2s;
-}
-textarea { min-height: 84px; }
-textarea:focus, .short-input:focus { outline: none; border-bottom-color: #B08D3F; }
-textarea::placeholder, .short-input::placeholder { color: #B5AD9E; font-style: italic; }
-
-/* ── PAGE FOOTER ────────────────────────── */
-.page-footer {
-  text-align: center;
-  padding: 28px 0 8px;
-  font-size: 11px;
-  color: #DBC79A;
-  letter-spacing: 2px;
-}
-
-/* ── HISTORY ────────────────────────────── */
-.history-list { padding: 0 20px; }
-.history-entry {
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  border-left: 3px solid #B08D3F;
-  border-bottom: 1px solid #DBC79A;
-  background: #FFFDF9;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.history-entry:active { background: #F1EBDE; }
-.history-date { font-size: 13px; color: #B08D3F; font-style: italic; margin-bottom: 4px; }
-.history-summary { font-size: 11px; color: #6C6559; }
-.history-pill { display: inline-block; margin-right: 8px; }
-
-/* ── DETAIL MODAL ───────────────────────── */
-.modal {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: #FAF6EF;
-  z-index: 200;
-  overflow-y: auto;
-  max-width: 480px;
-  margin: 0 auto;
-  border-left: 10px solid #B08D3F;
-}
-.modal.open { display: block; }
-.modal-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 20px;
-  border-bottom: 1px solid #DBC79A;
-  position: sticky;
-  top: 0;
-  background: #FAF6EF;
-  z-index: 1;
-}
-.back-btn {
-  background: none;
-  border: none;
-  color: #B08D3F;
-  font-size: 15px;
-  cursor: pointer;
-  font-family: Georgia, serif;
-  letter-spacing: 0.5px;
-  -webkit-tap-highlight-color: transparent;
-}
-.modal-date-label { font-size: 15px; font-style: italic; color: #3B3733; }
-.modal-body { padding: 20px 20px 80px; }
-.detail-row { margin-bottom: 18px; }
-.detail-label {
-  font-size: 9px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #B08D3F;
-  margin-bottom: 5px;
-}
-.detail-value { font-size: 14px; color: #3B3733; line-height: 1.65; }
-.detail-empty { color: #B5AD9E; font-style: italic; }
-.detail-time { color: #B08D3F; font-style: italic; font-size: 13px; }
-
-/* ── STATS ──────────────────────────────── */
-.stats-body { padding: 0 20px; }
-.stat-card { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid #DBC79A; }
-.stat-card:last-child { border-bottom: none; }
-.stat-card-title {
-  font-size: 10px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #B08D3F;
-  margin-bottom: 12px;
-}
-.stat-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  margin-bottom: 8px;
-  color: #3B3733;
-}
-.stat-val { color: #B08D3F; font-style: italic; }
-.stat-row-med { gap: 12px; align-items: baseline; }
-.stat-row-med .stat-med-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.stat-row-med .stat-val { white-space: nowrap; }
-
-/* ── ABOUT ──────────────────────────────── */
-.about-body { padding: 0 20px; }
-.about-logo-wrap { text-align: center; padding: 20px 0 24px; }
-.about-logo-wrap img { width: 80px; height: 80px; border-radius: 16px; box-shadow: 0 4px 16px rgba(176,141,63,0.35); }
-.about-card { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid #DBC79A; }
-.about-card:last-child { border-bottom: none; }
-.about-card-title {
-  font-size: 10px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #B08D3F;
-  margin-bottom: 8px;
-}
-.about-card-text { font-size: 14px; color: #3B3733; line-height: 1.75; }
-
-/* ── RECORDS BUTTONS ────────────────────── */
-.cover-restore { display: none; margin-top: 36px; max-width: 300px; }
-.cover-restore.show { display: block; }
-.cover-restore p { font-size: 13px; color: #6C6559; line-height: 1.6; margin-bottom: 12px; }
-.cover-restore button {
-  background: none; border: 1px solid #B08D3F; color: #957634;
-  padding: 11px 22px; font-family: Georgia, serif; font-size: 13px;
-  letter-spacing: 1px; cursor: pointer; border-radius: 2px;
-  -webkit-tap-highlight-color: transparent;
-}
-.backup-nudge {
-  display: none; margin: 0 0 24px; padding: 16px 16px 14px;
-  border: 1px solid #DBC79A; border-radius: 2px; background: #F1EBDE;
-}
-.backup-nudge.show { display: block; }
-.backup-nudge p { font-size: 14px; color: #3B3733; line-height: 1.6; margin-bottom: 12px; }
-.backup-nudge-btns { display: flex; gap: 10px; }
-.backup-nudge-btns .cover-btn { flex: 1; padding: 12px 10px; font-size: 13px; letter-spacing: 1px; }
-.backup-nudge-btns .later { background: none; border: 1px solid #B08D3F; color: #957634; }
-.backup-last { margin-top: 14px; font-size: 13px; color: #6C6559; font-style: italic; }
-.records-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-.records-btns .cover-btn { width: 100%; padding: 13px 18px; font-size: 14px; letter-spacing: 1px; }
-
-/* ── SAVE INDICATOR ─────────────────────── */
-.save-dot {
-  position: fixed;
-  top: 14px; right: 14px;
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: #B08D3F;
-  opacity: 0;
-  transition: opacity 0.3s;
-  z-index: 50;
-  pointer-events: none;
-}
-.save-dot.show { opacity: 1; }
-
-/* ── MEDS ───────────────────────────────── */
-.meds-body { padding: 0 20px; }
-.meds-count { font-size: 11px; color: #6C6559; font-style: italic; margin-bottom: 10px; }
-.med-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 0;
-  border-bottom: 1px solid #DBC79A;
-}
-.med-check {
-  flex: none;
-  width: 28px; height: 28px;
-  border: 1px solid #DBC79A;
-  border-radius: 3px;
-  background: #FFFDF9;
-  color: #FAF6EF;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-  transition: all 0.15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.med-check.done { background: #B08D3F; border-color: #B08D3F; }
-.med-name { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
-.med-row.done .med-name { color: #6C6559; }
-.med-dose {
-  color: #B08D3F;
-  font-size: 13px;
-  font-style: italic;
-  white-space: nowrap;
-}
-.med-time {
-  flex: none;
-  width: 82px;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid #DBC79A;
-  color: #3B3733;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 13px;
-  padding: 3px 0;
-  text-align: center;
-}
-.med-time:focus { outline: none; border-bottom-color: #B08D3F; }
-.med-del {
-  flex: none;
-  background: none;
-  border: none;
-  color: #B5AD9E;
-  font-size: 20px;
-  line-height: 1;
-  padding: 4px 2px;
-  cursor: pointer;
-  font-family: Georgia, serif;
-  -webkit-tap-highlight-color: transparent;
-}
-.med-add { margin-top: 16px; }
-.med-add-row { display: flex; gap: 10px; align-items: flex-end; margin-top: 12px; }
-.med-add-row .short-input { flex: 1; min-width: 0; }
-.med-add-btn {
-  flex: none;
-  background: #B08D3F;
-  color: #FAF6EF;
-  border: none;
-  padding: 8px 18px;
-  border-radius: 2px;
-  font-family: Georgia, serif;
-  font-size: 13px;
-  letter-spacing: 1px;
-  cursor: pointer;
-  min-height: 38px;
-  -webkit-tap-highlight-color: transparent;
-}
-.med-add-btn:active { background: #957634; }
-
-/* ── DIARY ──────────────────────────────── */
-.diary-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px solid #DBC79A;
-}
-.diary-main { flex: 1; min-width: 0; }
-.diary-when { font-size: 13px; color: #B08D3F; font-style: italic; margin-bottom: 3px; }
-.diary-what { font-size: 15px; overflow-wrap: anywhere; }
-.diary-note { font-size: 12px; color: #6C6559; font-style: italic; margin-top: 3px; overflow-wrap: anywhere; }
-.diary-row.past .diary-when, .diary-row.past .diary-what { color: #6C6559; }
-.diary-add-row input[type="date"] { flex: 1.4; }
-.diary-add-row input[type="time"] { flex: 1; }
-.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.cal-title { font-size: 17px; font-style: italic; color: #4B3B5E; }
-.cal-nav {
-  background: none; border: none; color: #B08D3F; font-size: 24px; line-height: 1;
-  padding: 4px 14px; cursor: pointer; font-family: Georgia, serif;
-  -webkit-tap-highlight-color: transparent;
-}
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.cal-dow { text-align: center; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #6C6559; padding-bottom: 4px; }
-.cal-day {
-  position: relative;
-  aspect-ratio: 1;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  background: none;
-  color: #3B3733;
-  font-family: Georgia, serif;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-.cal-day.past { color: #B5AD9E; }
-.cal-day.today { border-color: #B08D3F; }
-.cal-day.selected { background: #F1EBDE; border-color: #DBC79A; }
-.cal-day.today.selected { border-color: #B08D3F; }
-.cal-day.has::after {
-  content: '';
-  position: absolute;
-  left: 50%; bottom: 5px;
-  width: 5px; height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: #B08D3F;
-}
-.cal-picked { margin-top: 10px; min-height: 20px; }
-.cal-picked-empty { font-size: 12px; color: #6C6559; font-style: italic; padding: 8px 0; }
-.cal-picked .diary-row:last-child { border-bottom: none; }
-#coming-up { display: none; }
-#coming-up.show { display: block; }
-#coming-up .diary-row:last-child { border-bottom: none; }
-
-/* ── EMPTY STATE ────────────────────────── */
-.empty-state {
-  text-align: center;
-  color: #B5AD9E;
-  padding: 48px 20px;
-  font-size: 14px;
-  line-height: 1.85;
-  font-style: italic;
-}
-/* ─── passcode gate ─── */
-body.is-locked > *:not(.gate) { display: none; }
-.gate {
-  display: none;
-  position: fixed; inset: 0; z-index: 9999;
-  background: #4B3B5E;
-  align-items: center; justify-content: center;
-}
-body.is-locked .gate { display: flex; }
-.gate-box {
-  display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
-  padding: 2rem 2.2rem;
-  border: 2px solid #B08D3F; border-radius: 14px;
-  background: #FAF6EF;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.25);
-  width: min(90vw, 20rem);
-  font-family: Georgia, 'Times New Roman', serif;
-}
-.gate-title { font-size: 1.3rem; color: #4B3B5E; margin: 0; }
-.gate-input {
-  width: 100%; padding: 0.6rem 0.8rem; border-radius: 8px;
-  border: 2px solid #B08D3F; background: #fff; color: #3B3733;
-  text-align: center; font-family: Georgia, serif; font-size: 1rem;
-  outline: none;
-}
-.gate-input:focus { outline: 2px solid #B08D3F; outline-offset: 2px; }
-.gate-btn {
-  width: 100%; padding: 0.6rem 1.3rem; border: none; border-radius: 999px;
-  background: #B08D3F; color: #FAF6EF; font-family: Georgia, serif;
-  font-size: 1rem; font-weight: bold; cursor: pointer; min-height: 44px;
-}
-.gate-btn:active { background: #957634; }
-.gate-error { margin: 0; min-height: 1.2em; color: #a04030; font-size: 0.85rem; }
-
-/* ─── print view ─── */
-#print-area { display: none; }
-@media print {
-  body { background: #fff; }
-  .book, .nav, .modal, .save-dot, .gate { display: none !important; }
-  #print-area { display: block !important; font-family: Georgia, serif; color: #000; padding: 0; }
-  #print-area h1 { font-size: 20pt; font-style: italic; margin: 0 0 2pt; }
-  #print-area h2 { font-size: 12pt; margin: 16pt 0 5pt; border-bottom: 1px solid #999; padding-bottom: 2pt; }
-  #print-area .f { margin: 0 0 3pt; font-size: 10pt; line-height: 1.45; }
-  #print-area .l { font-weight: bold; }
-  #print-area .day { page-break-inside: avoid; }
+@font-face{font-family:Corm;src:url(corm.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Lato;src:url(lato.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Lato;src:url(lato-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#F8F4EA;--ink:#3B3733;--gold:#B08D3F;--soft:#6b6763;--line:#d9d2c3;--card:#fffdf8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Lato,sans-serif;font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;border-bottom:1px solid var(--line)}
+header img{width:34px;height:34px}
+header .t{font-family:Corm;font-size:23px;line-height:1.1;font-weight:500}
+header .t small{display:block;font-family:Lato;font-size:11px;letter-spacing:.18em;color:var(--gold)}
+main{padding:6px 18px calc(110px + env(safe-area-inset-bottom))}
+h2{font-family:Corm;font-weight:500;font-size:29px;margin:16px 0 4px}
+h3{font-family:Corm;font-weight:500;font-size:22px;margin:22px 0 6px}
+p{margin:8px 0}
+.soft{color:var(--soft);font-size:15px}
+.rule{display:flex;align-items:center;gap:8px;margin:14px 0}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--gold);opacity:.6}
+.rule i{width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.date{display:flex;justify-content:space-between;align-items:center;margin:12px 0 2px;gap:8px}
+.date h2{margin:0;text-align:center;flex:1;font-size:26px}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:12px;min-width:48px;height:48px;font-size:22px;color:var(--ink)}
+.iconbtn:disabled{opacity:.3}
+.f{display:block;margin:16px 0}
+.f>span{display:block;font-family:Corm;font-size:21px;font-weight:500;margin-bottom:5px}
+textarea,input[type=text],input[type=password],input[type=date]{width:100%;font:17px/1.45 Lato,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+textarea{resize:vertical;min-height:58px}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.faces{display:flex;justify-content:space-between;gap:6px}
+.faces button{flex:1;aspect-ratio:1;max-width:60px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);padding:6px}
+.faces button[aria-checked=true]{background:var(--gold);color:#fff;border-color:var(--gold)}
+.faces svg{width:100%;height:100%;display:block}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:4px}
+.energy{display:grid;grid-template-columns:repeat(4,1fr) 10px repeat(6,1fr);gap:4px}
+.energy button{height:54px;border:1px solid var(--ink);border-radius:6px;background:var(--card);font-family:Corm;font-size:21px;font-weight:600;color:var(--ink);padding:0}
+.energy button[aria-pressed=true]{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn{display:block;width:100%;min-height:52px;border:2px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);font:17px Lato,sans-serif;margin-top:12px;padding:12px}
+.status{min-height:24px;text-align:center;color:var(--gold);font-size:15px;margin-top:6px}
+.check{display:flex;align-items:flex-start;gap:12px;margin:10px 0;font-size:17px}
+.check input{width:26px;height:26px;margin:1px 0 0;accent-color:var(--gold);flex:none}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.note .d{font-family:Corm;font-size:19px;font-weight:500;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.note .d button{background:none;border:0;color:var(--soft);font-size:15px;text-decoration:underline;min-height:40px}
+.note textarea{background:transparent;border-color:transparent;padding:4px 2px}
+.note textarea:focus{border-color:var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wd{font-size:13px;color:var(--soft);padding:4px 0}
+.cal button{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;position:relative;padding:0}
+.cal button.has::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;background:var(--gold);transform:rotate(45deg)}
+.cal button.today{border:2px solid var(--gold)}
+.cal button:disabled{opacity:.35}
+.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 16px;font:500 21px Corm,serif;color:var(--ink);text-align:left}
+.back{background:none;border:0;color:var(--soft);font-size:16px;min-height:44px;padding:0;margin-top:8px}
+.tips li{font-size:19px;margin:12px 0;line-height:1.4}
+.tips{padding-left:22px}
+.tips li::marker{color:var(--gold)}
+.entry{border-top:1px solid var(--line);padding:10px 0}
+.entry h4{font-family:Corm;font-size:21px;font-weight:500;margin:4px 0}
+.entry dl{margin:0}.entry dt{font-weight:700;font-size:15px;margin-top:6px}.entry dd{margin:0;white-space:pre-wrap}
+.row{display:flex;gap:10px}.row>*{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:480px;margin:0 auto}
+nav button{flex:1;background:none;border:0;padding:8px 2px 10px;font:13px Lato,sans-serif;color:var(--soft);min-height:58px}
+nav button[aria-current=page]{color:var(--ink);font-weight:700}
+nav button[aria-current=page]::before{content:"";display:block;width:6px;height:6px;background:var(--gold);transform:rotate(45deg);margin:0 auto 4px}
+nav button:not([aria-current=page])::before{content:"";display:block;height:6px;margin-bottom:4px}
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+#lock .box{max-width:340px;width:100%;text-align:center}
+#lock img{width:64px;height:64px}
+#lock .lbl{font-size:12px;letter-spacing:.18em;color:var(--gold);margin-top:10px}
+#lock h1{font-family:Corm;font-weight:500;font-size:34px;margin:2px 0 18px}
+#lock input{text-align:center;font-size:20px}
+.err{color:#9a3b2f;min-height:24px;font-size:15px;margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.printonly{display:none}
+@media print{
+ header,nav,.noprint,#lock{display:none!important}
+ html,body{background:#fff;font-size:12pt}
+ main{padding:0}
+ .printonly{display:block}
+ .entry{break-inside:avoid}
 }
 </style>
 </head>
-<body class="is-locked">
-
-<div class="gate" id="gate">
-  <form class="gate-box" id="gate-form">
-    <p class="gate-title">Pain Journal</p>
-    <input class="gate-input" id="gate-input" type="password" placeholder="Enter passcode" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button class="gate-btn" type="submit">Open</button>
-    <p class="gate-error" id="gate-error"></p>
-  </form>
+<body>
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+ <form class="box" id="lockForm" autocomplete="off">
+  <img src="b.png" alt="">
+  <div class="lbl">AT HOME HYPNOTHERAPY</div>
+  <h1 id="lockTitle">Managing Your Pain</h1>
+  <label class="sr" for="pass">Passcode</label>
+  <input id="pass" type="password" placeholder="Passcode" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button class="btn" type="submit">Open</button>
+  <div class="err" id="lockErr" aria-live="polite"></div>
+ </form>
 </div>
+
+<div class="wrap" id="app" hidden>
+ <header><img src="b.png" alt=""><div class="t"><small>AT HOME HYPNOTHERAPY</small>Managing Your Pain</div></header>
+ <main id="main" tabindex="-1"></main>
+ <nav aria-label="Main"><div>
+  <button data-go="today">Today</button>
+  <button data-go="flare">Flare Plan</button>
+  <button data-go="notes">Notes</button>
+  <button data-go="diary">Diary</button>
+  <button data-go="more">More</button>
+ </div></nav>
+</div>
+
 <script>
-(function () {
-  var CODE = "painjournal22";
-  var KEY = "pain-journal-unlocked";
-  if (localStorage.getItem(KEY) === "yes") {
-    document.body.classList.remove("is-locked");
-  }
-  document.getElementById("gate-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var input = document.getElementById("gate-input");
-    var err = document.getElementById("gate-error");
-    if (input.value.trim().toLowerCase() === CODE) {
-      localStorage.setItem(KEY, "yes");
-      document.body.classList.remove("is-locked");
-    } else {
-      err.textContent = "Not quite, try again.";
-      input.value = "";
-      input.focus();
-    }
-  });
+(function(){
+"use strict";
+var PASS="soft", KEY="ahhManagingYourPain", UNLOCK="ahhPainOpen";
+
+/* ---------- storage ---------- */
+function blank(){return {days:{},flare:{c:{},t:{}},notes:[]};}
+var db;
+function load(){
+ try{var s=localStorage.getItem(KEY);db=s?JSON.parse(s):blank();}catch(e){db=blank();}
+ db.days=db.days||{};db.flare=db.flare||{c:{},t:{}};db.flare.c=db.flare.c||{};db.flare.t=db.flare.t||{};db.notes=db.notes||[];
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true;}catch(e){return false;}}
+load();
+
+/* ---------- helpers ---------- */
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pad(n){return (n<10?"0":"")+n;}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function fromIso(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function nice(s){var d=fromIso(s);return DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear();}
+function todayIso(){return iso(new Date());}
+var timer;
+function later(fn){clearTimeout(timer);timer=setTimeout(fn,400);}
+function flash(msg){var s=$("#status");if(!s)return;s.textContent=msg;clearTimeout(s._t);s._t=setTimeout(function(){s.textContent="";},2200);}
+
+/* ---------- faces ---------- */
+var MOUTH=["M8 14 Q12 18.5 16 14","M8.5 14.5 Q12 16.5 15.5 14.5","M8.5 15 L15.5 15","M8.5 16 Q12 14 15.5 16","M8 17 Q12 12.5 16 17"];
+function face(i){return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8.8" cy="9.5" r="1.1" fill="currentColor"/><circle cx="15.2" cy="9.5" r="1.1" fill="currentColor"/><path d="'+MOUTH[i]+'" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';}
+var PAIN=["No pain","Mild","Moderate","Severe","Worst"];
+var MOOD=["Very low","Low","Steady","Good","Very good"];
+function faces(key,label,names,val,mood){
+ var h='<div class="faces" role="radiogroup" aria-label="'+label+'" data-key="'+key+'">';
+ for(var i=0;i<5;i++){var fi=mood?4-i:i;h+='<button type="button" role="radio" aria-checked="'+(val===i)+'" aria-label="'+names[i]+'" data-v="'+i+'">'+face(fi)+'</button>';}
+ return h+'</div><div class="scale" aria-hidden="true"><span>'+names[0]+'</span><span>'+names[4]+'</span></div>';
+}
+
+/* ---------- Today ---------- */
+var FIELDS=[["sleep","Sleep",2],["care","Self-care",2],["stress","Stressors/Triggers",2],["coping","Coping Mechanism",2],["quality","Quality + Location of Pain",3],["food","Food & Drink",2],["meds","Medications",2],["glimmers","Changes or Glimmers",2]];
+var cur=todayIso();
+function hasEntry(e){if(!e)return false;for(var k in e){var v=e[k];if(k==="energy"){if(v&&v.some(Boolean))return true;}else if(v!==""&&v!=null)return true;}return false;}
+function entry(){return db.days[cur]||(db.days[cur]={});}
+function today(){
+ var e=db.days[cur]||{};var isToday=cur===todayIso();
+ var h='<div class="date"><button class="iconbtn" id="prev" aria-label="Previous day">&#8249;</button><h2 id="dh">'+(isToday?"Today":esc(nice(cur)))+'</h2><button class="iconbtn" id="next" aria-label="Next day"'+(isToday?" disabled":"")+'>&#8250;</button></div>';
+ h+='<p class="soft" style="text-align:center;margin:0">'+(isToday?esc(nice(cur)):'<button class="back" id="toToday">Back to today</button>')+'</p>';
+ h+='<p class="soft">Choose what to fill in. To speak instead of typing, tap a box and then tap the <strong>microphone</strong> on your keyboard.</p>';
+ h+='<h3>Pain Level ~ AM</h3>'+faces("am","Pain level morning",PAIN,e.am);
+ h+='<h3>Pain Level ~ PM</h3>'+faces("pm","Pain level evening",PAIN,e.pm);
+ FIELDS.forEach(function(f){h+='<label class="f"><span>'+esc(f[1])+'</span><textarea rows="'+f[2]+'" data-f="'+f[0]+'">'+esc(e[f[0]]||"")+'</textarea></label>';});
+ h+='<h3>Overall Mood</h3>'+faces("mood","Overall mood",MOOD,e.mood,true);
+ h+='<h3>Rate Energy</h3><p class="soft" style="margin-top:0">Tap the boxes you have used. Each box is 10% of your energy, or one of your spoons.</p><div class="energy" role="group" aria-label="Rate energy, ten boxes">';
+ var L="RATEENERGY",en=e.energy||[];
+ for(var i=0;i<10;i++){if(i===4)h+='<span aria-hidden="true"></span>';h+='<button type="button" aria-pressed="'+(!!en[i])+'" aria-label="Energy box '+(i+1)+'" data-e="'+i+'">'+L[i]+'</button>';}
+ h+='</div><button class="btn" id="saveDay">Save</button><div class="status" id="status" aria-live="polite"></div>';
+ main.innerHTML=h;
+ $("#prev").onclick=function(){var d=fromIso(cur);d.setDate(d.getDate()-1);cur=iso(d);today();};
+ $("#next").onclick=function(){var d=fromIso(cur);d.setDate(d.getDate()+1);if(iso(d)<=todayIso()){cur=iso(d);today();}};
+ var tt=$("#toToday");if(tt)tt.onclick=function(){cur=todayIso();today();};
+ $$(".faces",main).forEach(function(g){g.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var k=g.dataset.key,v=+b.dataset.v,en=entry();en[k]=(en[k]===v)?null:v;$$("button",g).forEach(function(x){x.setAttribute("aria-checked",String(en[k]===+x.dataset.v));});save();});});
+ $$("textarea[data-f]",main).forEach(function(t){t.addEventListener("input",function(){entry()[t.dataset.f]=t.value;later(save);});});
+ $$(".energy button",main).forEach(function(b){b.onclick=function(){var en=entry();en.energy=en.energy||[false,false,false,false,false,false,false,false,false,false];var i=+b.dataset.e;en.energy[i]=!en.energy[i];b.setAttribute("aria-pressed",String(en.energy[i]));save();};});
+ $("#saveDay").onclick=function(){flash(save()?"Saved":"Not saved. The phone storage may be full.");};
+}
+
+/* ---------- Flare Plan ---------- */
+var FLARE=[
+ {h:"What have I noticed happening",t:"noticed"},
+ {h:"Do I need to seek medical advice?",c:[["m1","New symptoms that are unusual for me"],["m2","Sudden severe pain after injury or fall"],["m3","Chest pain, breathing changes, fainting and/or severe weakness"],["m4","Fever, signs of infection and/or worrying neurological symptoms"],["m5","I feel unsafe"]],o:"medOther"},
+ {h:"Begin",c:[["b1","cancel or postpone non-essentials"],["b2","stop heavy chores and admin"],["b3","simplify food and cooking"]],o:"beginOther"},
+ {h:"Essentials only (what must be done today)",p:"Write the smallest useful version:",t:"essentials"},
+ {h:"What I will not do today",c:[["n1","Boom and bust"],["n2","Punish myself for needing rest"],["n3","Make big decisions in peak pain"]],o:"notOther"},
+ {h:"Reminders",t:"reminders"},
+ {h:"Comfort supports that help me",t:"comfort"},
+ {h:"Nervous system settling",p:"Choose one:",c:[["s1","Breath reset (longer out-breath) x 3 (if safe)"],["s2","Repeat a calming word, mantra or Mind Loop"],["s3","Listen to a guided relaxation track or music"]],o:"settleOther"},
+ {h:"Notes to myself",t:"notes"}
+];
+function flare(){
+ var F=db.flare,h='<h2>Flare Recovery Plan</h2>';
+ FLARE.forEach(function(s){
+  h+='<h3>'+esc(s.h)+'</h3>';
+  if(s.p)h+='<p class="soft" style="margin-top:0">'+esc(s.p)+'</p>';
+  if(s.c)s.c.forEach(function(c){h+='<label class="check"><input type="checkbox" data-c="'+c[0]+'"'+(F.c[c[0]]?" checked":"")+'><span>'+esc(c[1])+'</span></label>';});
+  if(s.o)h+='<label class="f" style="margin-top:6px"><span style="font-family:Lato;font-size:17px">Other:</span><textarea rows="2" data-t="'+s.o+'">'+esc(F.t[s.o]||"")+'</textarea></label>';
+  if(s.t)h+='<label class="f" style="margin-top:4px"><span class="sr">'+esc(s.h)+'</span><textarea rows="3" data-t="'+s.t+'">'+esc(F.t[s.t]||"")+'</textarea></label>';
+ });
+ h+='<button class="btn light" id="untick">Clear the ticks for a new flare</button><div class="status" id="status" aria-live="polite"></div>';
+ main.innerHTML=h;
+ $$("input[data-c]",main).forEach(function(i){i.onchange=function(){F.c[i.dataset.c]=i.checked;save();};});
+ $$("textarea[data-t]",main).forEach(function(t){t.addEventListener("input",function(){F.t[t.dataset.t]=t.value;later(save);});});
+ $("#untick").onclick=function(){F.c={};save();$$("input[data-c]",main).forEach(function(i){i.checked=false;});flash("Ticks cleared. Your writing is kept.");};
+}
+
+/* ---------- Notes ---------- */
+function notes(){
+ var h='<h2>Notes</h2><label class="f"><span class="sr">New note</span><textarea id="newNote" rows="4" placeholder="Write or speak a new note"></textarea></label><button class="btn" id="addNote">Add note</button><div class="status" id="status" aria-live="polite"></div>';
+ db.notes.slice().sort(function(a,b){return b.id-a.id;}).forEach(function(n){
+  h+='<div class="note"><div class="d"><span>'+esc(nice(n.date))+'</span><button data-del="'+n.id+'">Delete</button></div><label><span class="sr">Note from '+esc(nice(n.date))+'</span><textarea rows="3" data-n="'+n.id+'">'+esc(n.text)+'</textarea></label></div>';
+ });
+ main.innerHTML=h;
+ $("#addNote").onclick=function(){var t=$("#newNote").value.trim();if(!t){$("#newNote").focus();return;}db.notes.push({id:Date.now(),date:todayIso(),text:t});save();notes();flash("Note added");};
+ $$("textarea[data-n]",main).forEach(function(t){t.addEventListener("input",function(){var n=db.notes.filter(function(x){return x.id==t.dataset.n;})[0];if(n){n.text=t.value;later(save);}});});
+ $$("button[data-del]",main).forEach(function(b){b.onclick=function(){if(confirm("Delete this note?")){db.notes=db.notes.filter(function(x){return x.id!=b.dataset.del;});save();notes();}};});
+}
+
+/* ---------- Diary ---------- */
+var view=new Date();view.setDate(1);
+function diary(){
+ var y=view.getFullYear(),m=view.getMonth(),now=new Date(),t=todayIso();
+ var atNow=(y===now.getFullYear()&&m===now.getMonth());
+ var h='<div class="date"><button class="iconbtn" id="pm" aria-label="Previous month">&#8249;</button><h2>'+MONTHS[m]+' '+y+'</h2><button class="iconbtn" id="nm" aria-label="Next month"'+(atNow?" disabled":"")+'>&#8250;</button></div>';
+ h+='<p class="soft" style="text-align:center">Days with a diamond have an entry. Tap a day to open it.</p><div class="cal">';
+ ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(function(d){h+='<div class="wd" aria-hidden="true">'+d+'</div>';});
+ var first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+ for(var i=0;i<first;i++)h+='<span></span>';
+ for(var d=1;d<=len;d++){var k=y+"-"+pad(m+1)+"-"+pad(d),has=hasEntry(db.days[k]);
+  h+='<button data-d="'+k+'" class="'+(has?"has ":"")+(k===t?"today":"")+'"'+(k>t?" disabled":"")+' aria-label="'+esc(nice(k))+(has?", has an entry":"")+'">'+d+'</button>';}
+ h+='</div>';
+ main.innerHTML=h;
+ $("#pm").onclick=function(){view.setMonth(view.getMonth()-1);diary();};
+ $("#nm").onclick=function(){if(!atNow){view.setMonth(view.getMonth()+1);diary();}};
+ $$(".cal button",main).forEach(function(b){b.onclick=function(){cur=b.dataset.d;go("today");};});
+}
+
+/* ---------- More ---------- */
+function more(){
+ main.innerHTML='<h2>More</h2><div class="menu">'+
+ '<button data-m="tips">Pacing Tips <span aria-hidden="true">&#8250;</span></button>'+
+ '<button data-m="look">Look Back and Print <span aria-hidden="true">&#8250;</span></button>'+
+ '<button data-m="backup">Backup and Restore <span aria-hidden="true">&#8250;</span></button>'+
+ '<button data-m="about">About This App <span aria-hidden="true">&#8250;</span></button>'+
+ '<button data-m="lock">Lock the App <span aria-hidden="true">&#8250;</span></button></div>';
+ $$(".menu button",main).forEach(function(b){b.onclick=function(){var m=b.dataset.m;if(m==="lock"){lock();return;}({tips:tips,look:look,backup:backup,about:about})[m]();main.focus();window.scrollTo(0,0);};});
+}
+function backBtn(){return '<button class="back noprint" id="back">&#8249; More</button>';}
+function wireBack(){$("#back").onclick=function(){more();window.scrollTo(0,0);};}
+
+var TIPS=["Treat your energy as a bank account: spend some, then pay some back with rest or anything that restores you","Break tasks into smaller steps and remember to rest","Set a timer or alarm to remind you to pause","Use your tracker to notice patterns and triggers","Mix light jobs with heavier ones so you do not overload","Do what must be done today and leave the rest for later","Spread the important things across your week","Count rest as time well spent","Be kind to yourself in the words you use, the pictures you make and the feelings you have","Celebrate your wins, whatever their size"];
+function tips(){main.innerHTML=backBtn()+'<h2>Pacing Tips</h2><ul class="tips">'+TIPS.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul>';wireBack();}
+
+function look(){
+ var to=new Date(),from=new Date();from.setDate(from.getDate()-6);
+ main.innerHTML=backBtn()+'<h2>Look Back and Print</h2><p class="soft noprint">Choose the dates, then tap <strong>Print or save as PDF</strong> for your doctor or medical team.</p>'+
+ '<div class="row noprint"><label class="f"><span style="font-family:Lato;font-size:15px">From</span><input type="date" id="from" value="'+iso(from)+'" max="'+todayIso()+'"></label><label class="f"><span style="font-family:Lato;font-size:15px">To</span><input type="date" id="to" value="'+iso(to)+'" max="'+todayIso()+'"></label></div>'+
+ '<button class="btn noprint" id="print">Print or save as PDF</button><div class="printonly"><p style="font-family:Corm;font-size:20pt;margin:0">Managing Your Pain</p><p id="range"></p></div><div id="list"></div>';
+ wireBack();
+ function show(){
+  var a=$("#from").value,b=$("#to").value,keys=Object.keys(db.days).filter(function(k){return k>=a&&k<=b&&hasEntry(db.days[k]);}).sort();
+  $("#range").textContent=(a?nice(a):"")+" to "+(b?nice(b):"");
+  if(!keys.length){$("#list").innerHTML='<p class="soft">No entries for these dates.</p>';return;}
+  $("#list").innerHTML=keys.map(function(k){var e=db.days[k],r="";
+   if(e.am!=null)r+="<dt>Pain Level ~ AM</dt><dd>"+PAIN[e.am]+"</dd>";
+   if(e.pm!=null)r+="<dt>Pain Level ~ PM</dt><dd>"+PAIN[e.pm]+"</dd>";
+   FIELDS.forEach(function(f){if(e[f[0]])r+="<dt>"+esc(f[1])+"</dt><dd>"+esc(e[f[0]])+"</dd>";});
+   if(e.mood!=null)r+="<dt>Overall Mood</dt><dd>"+MOOD[e.mood]+"</dd>";
+   var used=(e.energy||[]).filter(Boolean).length;if(used)r+="<dt>Energy used</dt><dd>"+used+" of 10 boxes</dd>";
+   return '<div class="entry"><h4>'+esc(nice(k))+"</h4><dl>"+r+"</dl></div>";}).join("");
+ }
+ $("#from").onchange=show;$("#to").onchange=show;$("#print").onclick=function(){window.print();};show();
+}
+
+function backup(){
+ main.innerHTML=backBtn()+'<h2>Backup and Restore</h2>'+
+ '<p>Everything you write stays on this phone. A backup saves it all in one file, so you can keep a copy somewhere safe or move it to a new phone. Make a backup once a week.</p>'+
+ '<h3>Make a backup</h3><p>Tap <strong>Save a backup</strong>. On iPhone, choose <strong>Save to Files</strong> and pick a place. On Android, the file goes into Downloads.</p><button class="btn" id="bk">Save a backup</button>'+
+ '<h3>Restore from a backup</h3><p>Tap <strong>Restore from a backup</strong> and choose your backup file. This replaces what is in the app now with what is in the file.</p><button class="btn light" id="rs">Restore from a backup</button><input type="file" id="file" accept=".json,application/json" hidden>'+
+ '<div class="status" id="status" aria-live="polite"></div>';
+ wireBack();
+ $("#bk").onclick=function(){
+  var name="Managing Your Pain backup "+todayIso()+".json",data=JSON.stringify({app:"ahh-managing-your-pain",saved:new Date().toISOString(),data:db});
+  var blob=new Blob([data],{type:"application/json"}),file;
+  try{file=new File([blob],name,{type:"application/json"});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).then(function(){flash("Backup saved");}).catch(function(){});return;}
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);flash("Backup saved");
+ };
+ $("#rs").onclick=function(){$("#file").click();};
+ $("#file").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){
+  try{var j=JSON.parse(r.result),d=j.data||j;if(!d||!d.days)throw 0;
+   if(!confirm("Replace what is in the app now with this backup?"))return;
+   db=d;save();load();flash("Backup restored");}catch(e){flash("This file is not a Managing Your Pain backup.");}
+ };r.readAsText(f);this.value="";};
+}
+
+function about(){
+ main.innerHTML=backBtn()+'<h2>About This App</h2>'+
+ '<p>This is the journal that goes with At Home Hypnotherapy: Managing Your Pain. It holds your daily tracker, your Flare Recovery Plan, your notes and your diary in one place.</p>'+
+ '<p>Everything you write stays on this phone. Nothing is sent anywhere.</p>'+
+ '<h3>Speak instead of typing</h3><p>Tap a box, then tap the <strong>microphone</strong> on your keyboard and speak.</p>'+
+ '<h3>Put it on your home screen</h3><p><strong>iPhone:</strong> open painjournal.barbfh.com in Safari. Tap the <strong>Share</strong> button, then tap <strong>Add to Home Screen</strong>.</p><p><strong>Android:</strong> open painjournal.barbfh.com in Chrome. Tap the <strong>three dots</strong> at the top, then tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>'+
+ '<p>Always open the app from your home screen. On iPhone, the home screen app and Safari each keep their own journal.</p>'+
+ '<h3>Keep a copy safe</h3><p>Once a week, tap <strong>More</strong>, then tap <strong>Backup and Restore</strong>.</p>'+
+ '<div class="rule" aria-hidden="true"><i></i></div><p class="soft" style="text-align:center">Barbara Ford-Hammond<br>barbaraford-hammond.com</p>';
+ wireBack();
+}
+
+/* ---------- navigation ---------- */
+var main=$("#main"),pages={today:today,flare:flare,notes:notes,diary:diary,more:more};
+function go(p){
+ $$("nav button").forEach(function(b){if(b.dataset.go===p)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+ if(p==="diary"&&cur){var d=fromIso(cur);view=new Date(d.getFullYear(),d.getMonth(),1);}
+ pages[p]();window.scrollTo(0,0);
+}
+$$("nav button").forEach(function(b){b.onclick=function(){if(b.dataset.go==="today"&&b.getAttribute("aria-current")!=="page")cur=todayIso();go(b.dataset.go);};});
+
+/* ---------- lock ---------- */
+function unlock(){$("#lock").hidden=true;$("#lock").style.display="none";$("#app").hidden=false;try{sessionStorage.setItem(UNLOCK,"1");}catch(e){}cur=todayIso();go("today");}
+function lock(){try{sessionStorage.removeItem(UNLOCK);}catch(e){}$("#app").hidden=true;$("#lock").style.display="";$("#lock").hidden=false;$("#pass").value="";$("#lockErr").textContent="";$("#pass").focus();}
+$("#lockForm").onsubmit=function(e){e.preventDefault();if($("#pass").value.trim().toLowerCase()===PASS){unlock();}else{$("#lockErr").textContent="That passcode is not right. Please try again.";$("#pass").select();}};
+var open=false;try{open=sessionStorage.getItem(UNLOCK)==="1";}catch(e){}
+if(open)unlock();else $("#pass").focus();
+
+/* lock again after 10 minutes away */
+var hiddenAt=0;
+document.addEventListener("visibilitychange",function(){if(document.hidden){hiddenAt=Date.now();save();}else if(hiddenAt&&Date.now()-hiddenAt>600000)lock();});
+
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/pain-sw.js").catch(function(){});});}
 })();
 </script>
-
-<div class="book">
-
-<!-- ─── COVER ─────────────────────────────── -->
-<div id="cover">
-  <img class="cover-icon" src="pain-icon.png" alt="Pain Journal">
-  <div class="cover-title">Pain Journal</div>
-  <div class="cover-by">Barbara Ford-Hammond</div>
-  <div class="cover-rule"></div>
-  <div class="cover-date" id="cover-date"></div>
-  <button class="cover-btn" onclick="openJournal()">Open today&#8217;s page &rarr;</button>
-  <div class="cover-restore" id="cover-restore">
-    <p>Used this journal before and it has opened empty? Bring your entries back from your backup file.</p>
-    <button type="button" onclick="document.getElementById('import-file').click()">Restore from a backup</button>
-  </div>
-</div>
-
-<!-- ─── APP ──────────────────────────────── -->
-<div id="app">
-
-  <!-- TODAY -->
-  <div id="panel-today" class="panel active">
-    <div class="page-header">
-      <div class="page-header-sub" id="today-date-label"></div>
-      <div class="page-header-title">Today&#8217;s Entry</div>
-    </div>
-    <div class="journal-body">
-
-      <div class="backup-nudge" id="backup-nudge">
-        <p id="backup-nudge-text"></p>
-        <div class="backup-nudge-btns">
-          <button class="cover-btn" type="button" onclick="exportJournal()">Save a backup</button>
-          <button class="cover-btn later" type="button" onclick="snoozeBackup()">Later</button>
-        </div>
-      </div>
-
-      <div class="section" id="coming-up">
-        <div class="section-title">Coming Up</div>
-        <div id="coming-up-list"></div>
-        <div class="divider"></div>
-      </div>
-
-      <div class="section">
-        <div class="section-title">Pain Level - AM</div>
-        <div class="pain-picker" id="pain-am-picker"></div>
-        <div style="height:20px"></div>
-        <div class="section-title">Pain Level - PM</div>
-        <div class="pain-picker" id="pain-pm-picker"></div>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Overall Mood</div>
-        <div class="mood-row">
-          <button class="mood-btn" data-mood="great" onclick="selectMood('great')"><span class="mood-emoji">😊</span>Good</button>
-          <button class="mood-btn" data-mood="ok" onclick="selectMood('ok')"><span class="mood-emoji">😐</span>OK</button>
-          <button class="mood-btn" data-mood="low" onclick="selectMood('low')"><span class="mood-emoji">😔</span>Low</button>
-          <button class="mood-btn" data-mood="anxious" onclick="selectMood('anxious')"><span class="mood-emoji">😰</span>Anxious</button>
-          <button class="mood-btn" data-mood="exhausted" onclick="selectMood('exhausted')"><span class="mood-emoji">😩</span>Exhausted</button>
-        </div>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Energy Level</div>
-        <div class="spoons-row" id="spoons-row"></div>
-        <div class="spoons-label" id="spoons-label">Tap to show energy used today</div>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Sleep</div>
-        <span class="input-label">Duration</span>
-        <input type="text" class="short-input" id="sleep-duration" placeholder="" maxlength="100" oninput="autoSave()">
-        <div style="height:12px"></div>
-        <span class="input-label">Quality</span>
-        <div style="display:flex;align-items:center;gap:4px">
-          <button class="star-btn" data-star="1" onclick="selectSleepQuality(1)">⭐</button>
-          <button class="star-btn" data-star="2" onclick="selectSleepQuality(2)">⭐</button>
-          <button class="star-btn" data-star="3" onclick="selectSleepQuality(3)">⭐</button>
-          <button class="star-btn" data-star="4" onclick="selectSleepQuality(4)">⭐</button>
-          <button class="star-btn" data-star="5" onclick="selectSleepQuality(5)">⭐</button>
-          <span id="sleep-quality-label" style="font-size:12px;color:#6C6559;margin-left:6px;font-style:italic"></span>
-        </div>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Quality + Location of Pain</div>
-        <span class="input-label">Sensation</span>
-        <textarea id="pain-quality" placeholder="" oninput="autoSave()"></textarea>
-        <div style="height:10px"></div>
-        <span class="input-label">Location</span>
-        <textarea id="pain-location" placeholder="" style="min-height:56px" oninput="autoSave()"></textarea>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Stressors/Triggers</div>
-        <textarea id="triggers" placeholder="" oninput="autoSave()"></textarea>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Coping Mechanisms</div>
-        <textarea id="coping" placeholder="" oninput="autoSave()"></textarea>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Self-Care</div>
-        <textarea id="self-care" placeholder="" oninput="autoSave()"></textarea>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Food &amp; Drink</div>
-        <textarea id="food" placeholder="" oninput="autoSave()"></textarea>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Medications</div>
-        <textarea id="medications" placeholder="" oninput="autoSave()"></textarea>
-      </div>
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="section-title">Changes or Glimmers</div>
-        <textarea id="glimmers" placeholder="" oninput="autoSave()"></textarea>
-      </div>
-
-      <div class="page-footer">~ Pain Journal ~</div>
-    </div>
-  </div>
-
-  <!-- HISTORY -->
-  <div id="panel-history" class="panel">
-    <div class="page-header">
-      <div class="page-header-sub">Your records</div>
-      <div class="page-header-title">History</div>
-    </div>
-    <div class="history-list" id="history-list"></div>
-  </div>
-
-  <!-- STATS -->
-  <div id="panel-stats" class="panel">
-    <div class="page-header">
-      <div class="page-header-sub">Patterns over time</div>
-      <div class="page-header-title">Statistics</div>
-    </div>
-    <div class="stats-body" id="stats-content"></div>
-  </div>
-
-  <!-- ABOUT -->
-  <div id="panel-about" class="panel">
-    <div class="page-header">
-      <div class="page-header-sub">Barbara Ford-Hammond</div>
-      <div class="page-header-title">About</div>
-    </div>
-    <div class="about-body">
-      <div class="about-logo-wrap">
-        <img src="pain-icon.png" alt="BFH Pain Journal">
-      </div>
-      <div class="about-card">
-        <div class="about-card-title">Pain Tracker</div>
-        <div class="about-card-text">This has been created to help you track daily pain, triggers and relief methods. Nothing here is intended to replace medical help or treatment.<br><br>Whatever your health condition, keeping track of your symptoms, reactions, behaviours and actions will provide an overview that can make it easier for you to cope day by day.<br><br>When you keep a record, you can spot trends or potential flares. If you get a flare, recalling previous ways you coped (or didn't) might ease it quicker.<br><br>If you are under the care of a doctor or medical team, tracker pages can be used to keep them up to date with your situation.</div>
-      </div>
-      <div class="about-card">
-        <div class="about-card-title">How To Use</div>
-        <div class="about-card-text">
-          <strong>Sleep</strong> Note the duration and quality of your sleep in case changes need to be made to your daily routine.<br><br>
-          <strong>Self-Care</strong> This is important. However hard it seems, even just a few moments can help. It could be something simple such as looking out of a window, reading, listening to a book, or anything that brings you joy.<br><br>
-          <strong>Stressors/Triggers</strong> You probably already know what hurts or aggravates you, but by noting them, you can get a clearer picture. This helps with future planning or avoidance.<br><br>
-          <strong>Coping Mechanisms</strong> What helps? How do you self-soothe? What have you tried?<br><br>
-          <strong>Quality + Location of Pain</strong> This section is good for you and for your caregivers or medical team. Describe sensations, feelings, temperature, or anything relevant to you. Note where you have pain to see if it moves or is worse/better/different in varying situations.<br><br>
-          <strong>Pain Levels</strong> Recording your pain levels in the morning and evening can show any activities that help or do not.<br><br>
-          <strong>Food &amp; Drink</strong> Are you craving particular foods? Is your appetite up or down? Are you keeping hydrated? Be aware of any reactions such as inflammation, cramps, or similar.<br><br>
-          <strong>Medications</strong> Keep a record, and add any new or different medications. This also helps with identifying changes in sleep, energy, appetite, and/or pain levels.<br><br>
-          <strong>Changes or Glimmers</strong> What is different, better, or worse? Glimmers can be tiny slivers of positive thoughts, feelings, actions, or general well-being.<br><br>
-          <strong>Overall Mood</strong> Being aware of your mood can have a profound effect on your day-to-day life.
-        </div>
-      </div>
-      <div class="about-card">
-        <div class="about-card-title">Energy Level</div>
-        <div class="about-card-text">Block the boxes to show your used-up energy. Imagine each box is 10% of your overall energy. If you count spoons, there are 10 boxes that can equate to your personal spoon count.</div>
-      </div>
-      <div class="about-card">
-        <div class="about-card-title">Your records</div>
-        <div class="about-card-text">
-          Everything you write lives on this device only, inside this browser. A browser can clear what it holds, so keep a backup file.<br><br>
-          <strong>Save a backup every week.</strong> Tap Save a backup and keep the file somewhere safe, such as your Files or Documents folder. The journal reminds you when one is due.<br><br>
-          <strong>If the journal opens empty.</strong> Tap Restore from a backup and choose your most recent backup file.<br><br>
-          <strong>Open it the same way each time.</strong> Use the same device and the same browser. Private or incognito windows do not keep your entries.<br><br>
-          <strong>iPhone, iPad and Safari on a Mac.</strong> Safari clears a website after seven days without a visit. To stop this, save a backup, add the journal to your Home Screen (or to the Dock on a Mac), open it from there and restore your backup.
-          <div class="backup-last" id="backup-last"></div>
-          <div class="records-btns">
-            <button class="cover-btn" type="button" onclick="exportJournal()">Save a backup</button>
-            <button class="cover-btn" type="button" onclick="document.getElementById('import-file').click()">Restore from a backup</button>
-            <button class="cover-btn" type="button" onclick="printJournal()">Print or save as PDF</button>
-          </div>
-          <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importJournal(this)">
-        </div>
-      </div>
-      <div class="about-card">
-        <div class="about-card-title">Privacy</div>
-        <div class="about-card-text">All your data is saved privately on your device only. Nothing is sent anywhere ~ so do save yourself a backup now and then.</div>
-      </div>
-      <div class="about-card">
-        <div class="about-card-title">Created by</div>
-        <div class="about-card-text">Barbara Ford-Hammond ~ hypnotherapist, card reader, witch.<br><span style="opacity:0.6">barbaraford-hammond.com</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- NOTES -->
-  <div id="panel-notes" class="panel">
-    <div class="page-header">
-      <div class="page-header-sub">Free writing</div>
-      <div class="page-header-title">Notes</div>
-    </div>
-    <div style="padding: 0 20px;">
-      <div class="med-add-row" style="margin: 0 0 14px;">
-        <input type="date" class="short-input" id="notes-date" aria-label="Date to add to your notes">
-        <button class="med-add-btn" type="button" onclick="addNoteDate()">Add date</button>
-      </div>
-      <textarea id="free-notes" style="min-height: calc(100vh - 200px); width: 100%; background: transparent; border: none; border-bottom: 1px solid #DBC79A; color: #3B3733; font-size: 16px; font-family: Georgia, serif; padding: 4px 0; line-height: 1.8; resize: none;" placeholder="" oninput="saveNotes()"></textarea>
-    </div>
-  </div>
-
-  <!-- MEDS -->
-  <div id="panel-meds" class="panel">
-    <div class="page-header">
-      <div class="page-header-sub" id="meds-date-label"></div>
-      <div class="page-header-title">Medications</div>
-    </div>
-    <div class="meds-body">
-      <div class="section">
-        <div class="section-title">Regular medications</div>
-        <div class="meds-count" id="meds-count"></div>
-        <div id="meds-list"></div>
-        <form class="med-add" id="med-add-form" autocomplete="off">
-          <input type="text" class="short-input" id="med-new" placeholder="Add a medication" maxlength="80" autocomplete="off">
-          <div class="med-add-row">
-            <input type="text" class="short-input" id="med-new-dose" placeholder="Dose, e.g. 10mg" maxlength="40" autocomplete="off">
-            <button class="med-add-btn" type="submit">Add</button>
-          </div>
-        </form>
-      </div>
-    </div>
-    <div class="page-footer">~ ~ ~</div>
-  </div>
-
-  <!-- DIARY -->
-  <div id="panel-diary" class="panel">
-    <div class="page-header">
-      <div class="page-header-sub">What is coming up</div>
-      <div class="page-header-title">Diary</div>
-    </div>
-    <div class="meds-body">
-      <div class="section">
-        <div class="cal-head">
-          <button class="cal-nav" type="button" aria-label="Previous month" onclick="calMove(-1)">&#8249;</button>
-          <div class="cal-title" id="cal-title"></div>
-          <button class="cal-nav" type="button" aria-label="Next month" onclick="calMove(1)">&#8250;</button>
-        </div>
-        <div class="cal-grid" id="cal-grid"></div>
-        <div class="cal-picked" id="cal-picked"></div>
-        <div class="divider"></div>
-      </div>
-      <div class="section">
-        <div class="section-title">Add to your diary</div>
-        <form class="med-add" id="diary-add-form" autocomplete="off" style="margin-top:0">
-          <input type="text" class="short-input" id="diary-what" placeholder="Appointment or event" maxlength="100" autocomplete="off">
-          <input type="text" class="short-input" id="diary-note" placeholder="Where, or anything to remember" maxlength="160" autocomplete="off" style="margin-top:12px">
-          <div class="med-add-row diary-add-row">
-            <input type="date" class="short-input" id="diary-date" aria-label="Date">
-            <input type="time" class="short-input" id="diary-time" aria-label="Time, if there is one">
-            <button class="med-add-btn" type="submit">Add</button>
-          </div>
-        </form>
-      </div>
-      <div class="section">
-        <div class="section-title">Coming Up</div>
-        <div id="diary-upcoming"></div>
-      </div>
-      <div class="section" id="diary-past-section" style="display:none">
-        <div class="section-title">Earlier</div>
-        <div id="diary-past"></div>
-      </div>
-    </div>
-    <div class="page-footer">~ ~ ~</div>
-  </div>
-
-  <!-- BOTTOM NAV -->
-  <nav class="nav">
-    <button class="nav-btn active" onclick="showTab('today',this)">Today</button>
-    <button class="nav-btn" onclick="showTab('meds',this)">Meds</button>
-    <button class="nav-btn" onclick="showTab('diary',this)">Diary</button>
-    <button class="nav-btn" onclick="showTab('history',this)">History</button>
-    <button class="nav-btn" onclick="showTab('notes',this)">Notes</button>
-    <button class="nav-btn" onclick="showTab('stats',this)">Stats</button>
-    <button class="nav-btn" onclick="showTab('about',this)">About</button>
-  </nav>
-
-</div><!-- end #app -->
-
-<!-- DETAIL MODAL -->
-<div id="detail-modal" class="modal">
-  <div class="modal-header">
-    <button class="back-btn" onclick="closeDetail()">&#8592; Back</button>
-    <div class="modal-date-label" id="modal-date-label"></div>
-  </div>
-  <div class="modal-body" id="modal-body"></div>
-</div>
-
-<div class="save-dot" id="save-dot"></div>
-
-<script>
-// ── DATA ─────────────────────────────────────
-// Uses the same localStorage key as the dark app — all data is shared
-const STORAGE_KEY = 'pain-journal';
-
-const MOODS = {
-  great:     { emoji: '😊', label: 'Good' },
-  ok:        { emoji: '😐', label: 'OK' },
-  low:       { emoji: '😔', label: 'Low' },
-  anxious:   { emoji: '😰', label: 'Anxious' },
-  exhausted: { emoji: '😩', label: 'Exhausted' },
-};
-const SLEEP_LABELS = ['', 'Poor', 'Fair', 'OK', 'Good', 'Great'];
-const PAIN_FACES = ['😊', '😐', '😟', '😣', '😫'];
-const PAIN_LABELS = ['', 'No pain', 'Mild', 'Moderate', 'Bad', 'Severe'];
-
-let todayKey = dateKey(new Date());
-let currentData = {};
-let saveTimer = null;
-
-// ── UTILITIES ─────────────────────────────────
-function dateKey(d) {
-  return d.toISOString().slice(0, 10);
-}
-function formatDate(key) {
-  const d = new Date(key + 'T12:00:00');
-  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-}
-function formatDateShort(key) {
-  const d = new Date(key + 'T12:00:00');
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-}
-function getAllData() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
-}
-function saveAllData(all) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
-}
-
-// ── INIT ─────────────────────────────────────
-function init() {
-  document.getElementById('cover-date').textContent = formatDate(todayKey);
-  document.getElementById('today-date-label').textContent = formatDateShort(todayKey).toUpperCase();
-  document.getElementById('meds-date-label').textContent = formatDateShort(todayKey).toUpperCase();
-  document.getElementById('med-add-form').addEventListener('submit', addMed);
-  document.getElementById('diary-add-form').addEventListener('submit', addDiary);
-  document.getElementById('diary-date').value = todayKey;
-  buildPainPicker('pain-am-picker', 'am');
-  buildPainPicker('pain-pm-picker', 'pm');
-  buildSpoons();
-  const all = getAllData();
-  currentData = all[todayKey] || {};
-  renderToday();
-  renderComingUp();
-}
-
-// ── COVER ─────────────────────────────────────
-function openJournal() {
-  document.getElementById('cover').classList.add('gone');
-  document.getElementById('app').classList.add('open');
-}
-
-// ── TABS ──────────────────────────────────────
-function showTab(tab, btn) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('panel-' + tab).classList.add('active');
-  if (btn) btn.classList.add('active');
-  if (tab === 'history') renderHistory();
-  if (tab === 'stats') renderStats();
-  if (tab === 'meds') renderMeds();
-  if (tab === 'diary') renderDiary();
-  if (tab === 'today') renderComingUp();
-}
-
-// ── PAIN PICKER ───────────────────────────────
-function buildPainPicker(id, slot) {
-  const el = document.getElementById(id);
-  PAIN_FACES.forEach((face, i) => {
-    const b = document.createElement('button');
-    b.className = 'pain-btn';
-    b.dataset.level = i + 1;
-    b.textContent = face;
-    b.title = PAIN_LABELS[i + 1];
-    b.onclick = () => selectPain(slot, i + 1);
-    el.appendChild(b);
-  });
-}
-function selectPain(slot, level) {
-  const key = 'pain_' + slot;
-  currentData[key] = (currentData[key] === level) ? null : level;
-  document.querySelectorAll('#pain-' + slot + '-picker .pain-btn').forEach(b => {
-    b.classList.toggle('selected', parseInt(b.dataset.level) === currentData[key]);
-  });
-  schedSave();
-}
-
-// ── MOOD ──────────────────────────────────────
-function selectMood(m) {
-  currentData.mood = (currentData.mood === m) ? null : m;
-  document.querySelectorAll('.mood-btn').forEach(b => {
-    b.classList.toggle('selected', b.dataset.mood === currentData.mood);
-  });
-  schedSave();
-}
-
-// ── SLEEP QUALITY ─────────────────────────────
-function selectSleepQuality(n) {
-  currentData.sleepQuality = (currentData.sleepQuality === n) ? 0 : n;
-  document.querySelectorAll('.star-btn').forEach(b => {
-    b.classList.toggle('active', parseInt(b.dataset.star) <= (currentData.sleepQuality || 0));
-  });
-  document.getElementById('sleep-quality-label').textContent = SLEEP_LABELS[currentData.sleepQuality || 0];
-  schedSave();
-}
-
-// ── SPOONS ────────────────────────────────────
-function buildSpoons() {
-  const row = document.getElementById('spoons-row');
-  for (let i = 1; i <= 10; i++) {
-    const b = document.createElement('div');
-    b.className = 'spoon-box';
-    b.dataset.spoon = i;
-    b.onclick = () => selectSpoon(i);
-    row.appendChild(b);
-  }
-}
-function selectSpoon(n) {
-  currentData.spoons = (currentData.spoons === n) ? 0 : n;
-  renderSpoons();
-  schedSave();
-}
-function renderSpoons() {
-  const used = currentData.spoons || 0;
-  document.querySelectorAll('.spoon-box').forEach(b => {
-    b.classList.toggle('used', parseInt(b.dataset.spoon) <= used);
-  });
-  document.getElementById('spoons-label').textContent = used
-    ? `${used * 10}% energy used today`
-    : 'Tap to show energy used today';
-}
-
-// ── RENDER TODAY ──────────────────────────────
-function renderToday() {
-  const d = currentData;
-  document.querySelectorAll('#pain-am-picker .pain-btn').forEach(b => {
-    b.classList.toggle('selected', parseInt(b.dataset.level) === d.pain_am);
-  });
-  document.querySelectorAll('#pain-pm-picker .pain-btn').forEach(b => {
-    b.classList.toggle('selected', parseInt(b.dataset.level) === d.pain_pm);
-  });
-  document.querySelectorAll('.mood-btn').forEach(b => {
-    b.classList.toggle('selected', b.dataset.mood === d.mood);
-  });
-  document.querySelectorAll('.star-btn').forEach(b => {
-    b.classList.toggle('active', parseInt(b.dataset.star) <= (d.sleepQuality || 0));
-  });
-  document.getElementById('sleep-quality-label').textContent = SLEEP_LABELS[d.sleepQuality || 0];
-  renderSpoons();
-  const textFields = ['sleep-duration', 'pain-quality', 'pain-location', 'triggers', 'coping', 'self-care', 'food', 'medications', 'glimmers'];
-  textFields.forEach(id => {
-    const camel = id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-    const el = document.getElementById(id);
-    if (el) el.value = d[camel] || '';
-  });
-}
-
-// ── AUTO SAVE ─────────────────────────────────
-function autoSave() {
-  const textFields = ['sleep-duration', 'pain-quality', 'pain-location', 'triggers', 'coping', 'self-care', 'food', 'medications', 'glimmers'];
-  textFields.forEach(id => {
-    const camel = id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-    const el = document.getElementById(id);
-    if (el) currentData[camel] = el.value;
-  });
-  schedSave();
-}
-function schedSave() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(doSave, 600);
-}
-function doSave() {
-  const all = getAllData();
-  all[todayKey] = currentData;
-  saveAllData(all);
-  const dot = document.getElementById('save-dot');
-  dot.classList.add('show');
-  setTimeout(() => dot.classList.remove('show'), 1200);
-}
-
-// ── HISTORY ───────────────────────────────────
-function renderHistory() {
-  const all = getAllData();
-  const keys = Object.keys(all).sort().reverse();
-  const el = document.getElementById('history-list');
-  if (!keys.length) {
-    el.innerHTML = '<div class="empty-state">No entries yet.<br>Your journal is waiting for you.</div>';
-    return;
-  }
-  el.innerHTML = keys.map(k => {
-    const e = all[k];
-    const pills = [];
-    if (e.pain_am) pills.push('AM: ' + e.pain_am);
-    if (e.pain_pm) pills.push('PM: ' + e.pain_pm);
-    if (e.mood && MOODS[e.mood]) pills.push(MOODS[e.mood].emoji);
-    if (e.sleepQuality) pills.push('⭐'.repeat(e.sleepQuality));
-    const medCount = takenMedsFor(e).length;
-    if (medCount) pills.push('💊 ' + medCount);
-    return `<div class="history-entry" onclick="showDetail('${k}')">
-      <div class="history-date">${formatDate(k)}</div>
-      <div class="history-summary">${pills.map(p => `<span class="history-pill">${p}</span>`).join('')}</div>
-    </div>`;
-  }).join('');
-}
-
-// ── DETAIL MODAL ──────────────────────────────
-function showDetail(key) {
-  const all = getAllData();
-  const e = all[key] || {};
-  document.getElementById('modal-date-label').textContent = formatDate(key);
-  const medsTaken = takenMedsFor(e);
-  const medsTakenVal = medsTaken.length
-    ? medsTaken.map(m => escapeHtml(m.label) + (m.time ? ' <span class="detail-time">' + escapeHtml(m.time) + '</span>' : '')).join('<br>')
-    : null;
-  const fields = [
-    ['Pain (morning)',     e.pain_am ? PAIN_FACES[e.pain_am-1] + ' ' + PAIN_LABELS[e.pain_am] : null],
-    ['Pain (evening)',     e.pain_pm ? PAIN_FACES[e.pain_pm-1] + ' ' + PAIN_LABELS[e.pain_pm] : null],
-    ['Mood',              e.mood && MOODS[e.mood] ? MOODS[e.mood].emoji + ' ' + MOODS[e.mood].label : null],
-    ['Sleep duration',    e.sleepDuration],
-    ['Sleep quality',     e.sleepQuality ? '⭐'.repeat(e.sleepQuality) + ' ' + SLEEP_LABELS[e.sleepQuality] : null],
-    ['Energy used',       e.spoons ? (e.spoons * 10) + '%' : null],
-    ['Pain sensation',    e.painQuality],
-    ['Pain location',     e.painLocation],
-    ['Triggers',          e.triggers],
-    ['Coping',            e.coping],
-    ['Self-care',         e.selfCare],
-    ['Food & drink',      e.food],
-    ['Medications ticked', medsTakenVal],
-    ['Medications',       e.medications],
-    ['Changes & glimmers', e.glimmers],
-  ];
-  document.getElementById('modal-body').innerHTML = fields.map(([label, val]) => `
-    <div class="detail-row">
-      <div class="detail-label">${label}</div>
-      <div class="detail-value ${val ? '' : 'detail-empty'}">${val || 'Not recorded'}</div>
-    </div>
-  `).join('');
-  document.getElementById('detail-modal').classList.add('open');
-}
-function closeDetail() {
-  document.getElementById('detail-modal').classList.remove('open');
-}
-
-// ── STATS ─────────────────────────────────────
-function renderStats() {
-  const all = getAllData();
-  const keys = Object.keys(all).sort();
-  const el = document.getElementById('stats-content');
-  if (keys.length < 2) {
-    el.innerHTML = '<div class="empty-state">Keep journaling ~ patterns will appear here after a few entries.</div>';
-    return;
-  }
-  const entries = keys.map(k => all[k]);
-  const painAM  = entries.map(e => e.pain_am).filter(Boolean);
-  const painPM  = entries.map(e => e.pain_pm).filter(Boolean);
-  const allPain = [...painAM, ...painPM];
-  const moods = {};
-  entries.forEach(e => { if (e.mood) moods[e.mood] = (moods[e.mood] || 0) + 1; });
-  const topMood = Object.entries(moods).sort((a, b) => b[1] - a[1])[0];
-  const avg = arr => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : '—';
-
-  const meds = getMeds();
-  const medRows = meds.map(m => {
-    const days = entries.filter(e => e.meds && e.meds[m.id] && e.meds[m.id].taken).length;
-    return `<div class="stat-row stat-row-med">
-      <span class="stat-med-name">${escapeHtml(medLabel(m))}</span>
-      <span class="stat-val">${days} ${days === 1 ? 'day' : 'days'}</span>
-    </div>`;
-  }).join('');
-  const daysWithAnyMed = entries.filter(e => takenMedsFor(e).length).length;
-  const medsCard = meds.length ? `
-    <div class="stat-card">
-      <div class="stat-card-title">Medications</div>
-      ${medRows}
-      <div class="stat-row stat-row-med"><span class="stat-med-name">Days anything ticked</span><span class="stat-val">${daysWithAnyMed} of ${keys.length}</span></div>
-    </div>` : '';
-
-  el.innerHTML = `
-    <div class="stat-card">
-      <div class="stat-card-title">Pain Levels</div>
-      <div class="stat-row"><span>Average (morning)</span><span class="stat-val">${avg(painAM)} / 5</span></div>
-      <div class="stat-row"><span>Average (evening)</span><span class="stat-val">${avg(painPM)} / 5</span></div>
-      <div class="stat-row"><span>Highest recorded</span><span class="stat-val">${allPain.length ? PAIN_FACES[Math.max(...allPain)-1] + ' ' + PAIN_LABELS[Math.max(...allPain)] : '—'}</span></div>
-      <div class="stat-row"><span>Lowest recorded</span><span class="stat-val">${allPain.length ? PAIN_FACES[Math.min(...allPain)-1] + ' ' + PAIN_LABELS[Math.min(...allPain)] : '—'}</span></div>
-    </div>
-    ${medsCard}
-    <div class="stat-card">
-      <div class="stat-card-title">Overview</div>
-      <div class="stat-row"><span>Days journaled</span><span class="stat-val">${keys.length}</span></div>
-      <div class="stat-row"><span>Most frequent mood</span><span class="stat-val">${topMood ? MOODS[topMood[0]].emoji + ' ' + MOODS[topMood[0]].label : '—'}</span></div>
-    </div>
-  `;
-}
-
-// ── MEDS ──────────────────────────────────────
-// The list of regular meds lives on its own and persists day to day.
-// What was taken (and when) is stored with the day's entry, in currentData.meds.
-const MEDS_KEY = 'pain-journal-meds';
-
-function getMeds() {
-  try { return JSON.parse(localStorage.getItem(MEDS_KEY) || '[]'); } catch { return []; }
-}
-function saveMeds(list) {
-  localStorage.setItem(MEDS_KEY, JSON.stringify(list));
-}
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-function nowTime() {
-  const d = new Date();
-  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-}
-function medRecord(id) {
-  if (!currentData.meds) currentData.meds = {};
-  if (!currentData.meds[id]) currentData.meds[id] = { taken: false, time: '' };
-  return currentData.meds[id];
-}
-function medLabel(m) {
-  return m.dose ? m.name + ' ' + m.dose : m.name;
-}
-// The label is copied onto the day's record when ticked, so History and Stats
-// still read correctly if the medication is later renamed or removed.
-function stampLabel(id, rec) {
-  const m = getMeds().find(x => x.id === id);
-  if (m) rec.label = medLabel(m);
-}
-function takenMedsFor(entry) {
-  const meds = (entry && entry.meds) || {};
-  const list = getMeds();
-  return Object.keys(meds).filter(id => meds[id] && meds[id].taken).map(id => {
-    const m = list.find(x => x.id === id);
-    return {
-      label: meds[id].label || (m ? medLabel(m) : 'Medication'),
-      time: meds[id].time || '',
-    };
-  });
-}
-
-function renderMeds() {
-  const list = getMeds();
-  const taken = currentData.meds || {};
-  const el = document.getElementById('meds-list');
-  if (!list.length) {
-    el.innerHTML = '<div class="empty-state">No medications listed yet.<br>Add your regular ones below ~<br>then just tick them off each day.</div>';
-  } else {
-    el.innerHTML = list.map(m => {
-      const rec = taken[m.id] || {};
-      const done = !!rec.taken;
-      const full = m.dose ? m.name + ' ' + m.dose : m.name;
-      return `<div class="med-row${done ? ' done' : ''}">
-        <button class="med-check${done ? ' done' : ''}" type="button" role="checkbox" aria-checked="${done}" aria-label="${escapeHtml(full)}" onclick="toggleMed('${m.id}')">${done ? '&#10003;' : ''}</button>
-        <div class="med-name">${escapeHtml(m.name)}${m.dose ? ` <span class="med-dose">${escapeHtml(m.dose)}</span>` : ''}</div>
-        <input class="med-time" type="time" value="${rec.time || ''}" aria-label="Time taken" onchange="setMedTime('${m.id}', this)">
-        <button class="med-del" type="button" aria-label="Remove from list" onclick="removeMed('${m.id}')">&times;</button>
-      </div>`;
-    }).join('');
-  }
-  const doneCount = list.filter(m => (taken[m.id] || {}).taken).length;
-  document.getElementById('meds-count').textContent =
-    list.length ? `${doneCount} of ${list.length} taken today` : '';
-}
-
-function toggleMed(id) {
-  const rec = medRecord(id);
-  if (rec.taken) {
-    rec.taken = false;
-    rec.time = '';
-  } else {
-    rec.taken = true;
-    rec.time = nowTime();
-    stampLabel(id, rec);
-  }
-  renderMeds();
-  schedSave();
-}
-
-function setMedTime(id, el) {
-  const rec = medRecord(id);
-  rec.time = el.value;
-  if (el.value) { rec.taken = true; stampLabel(id, rec); }
-  // Update the row in place — a full re-render here would steal focus from the time picker.
-  const row = el.closest('.med-row');
-  const box = row.querySelector('.med-check');
-  row.classList.toggle('done', rec.taken);
-  box.classList.toggle('done', rec.taken);
-  box.innerHTML = rec.taken ? '&#10003;' : '';
-  box.setAttribute('aria-checked', rec.taken);
-  const list = getMeds();
-  const doneCount = list.filter(m => (currentData.meds[m.id] || {}).taken).length;
-  document.getElementById('meds-count').textContent = `${doneCount} of ${list.length} taken today`;
-  schedSave();
-}
-
-function addMed(e) {
-  e.preventDefault();
-  const input = document.getElementById('med-new');
-  const doseInput = document.getElementById('med-new-dose');
-  const name = input.value.trim();
-  if (!name) { input.focus(); return; }
-  const list = getMeds();
-  list.push({
-    id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    name,
-    dose: doseInput.value.trim(),
-  });
-  saveMeds(list);
-  input.value = '';
-  doseInput.value = '';
-  input.blur();
-  doseInput.blur();
-  renderMeds();
-}
-
-function removeMed(id) {
-  const list = getMeds();
-  const med = list.find(m => m.id === id);
-  if (!med) return;
-  if (!confirm('Remove ' + (med.dose ? med.name + ' ' + med.dose : med.name) + ' from your list?')) return;
-  saveMeds(list.filter(m => m.id !== id));
-  renderMeds();
-}
-
-// ── DIARY ─────────────────────────────────────
-// Appointments and events, kept on their own so they show before the day arrives.
-const DIARY_KEY = 'pain-journal-diary';
-
-function getDiary() {
-  try { return JSON.parse(localStorage.getItem(DIARY_KEY) || '[]'); } catch { return []; }
-}
-function saveDiary(list) {
-  localStorage.setItem(DIARY_KEY, JSON.stringify(list));
-}
-function diarySort(a, b) {
-  return (a.date + (a.time || '99:99')).localeCompare(b.date + (b.time || '99:99'));
-}
-function diaryWhen(item) {
-  const day = item.date === todayKey ? 'Today' : formatDate(item.date);
-  return item.time ? day + ' ~ ' + item.time : day;
-}
-function diaryRow(item, past, withDelete) {
-  return `<div class="diary-row${past ? ' past' : ''}">
-    <div class="diary-main">
-      <div class="diary-when">${escapeHtml(diaryWhen(item))}</div>
-      <div class="diary-what">${escapeHtml(item.what)}</div>
-      ${item.note ? `<div class="diary-note">${escapeHtml(item.note)}</div>` : ''}
-    </div>
-    ${withDelete ? `<button class="med-del" type="button" aria-label="Remove from diary" onclick="removeDiary('${item.id}')">&times;</button>` : ''}
-  </div>`;
-}
-// Month view. calMonth is the first day of the month on show, calPicked the day tapped.
-let calMonth = null;
-let calPicked = null;
-function pad2(n) { return String(n).padStart(2, '0'); }
-function calMove(step) {
-  calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + step, 1, 12);
-  renderCalendar();
-}
-function calPick(key) {
-  calPicked = key;
-  document.getElementById('diary-date').value = key;
-  renderCalendar();
-}
-function renderCalendar() {
-  if (!calMonth) {
-    const t = new Date(todayKey + 'T12:00:00');
-    calMonth = new Date(t.getFullYear(), t.getMonth(), 1, 12);
-  }
-  if (!calPicked) calPicked = todayKey;
-  const y = calMonth.getFullYear(), m = calMonth.getMonth();
-  const list = getDiary().sort(diarySort);
-  const busy = {};
-  list.forEach(i => { busy[i.date] = true; });
-  document.getElementById('cal-title').textContent =
-    calMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  const lead = (new Date(y, m, 1).getDay() + 6) % 7; // weeks start on Monday
-  const days = new Date(y, m + 1, 0).getDate();
-  let html = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="cal-dow">${d}</div>`).join('');
-  for (let i = 0; i < lead; i++) html += '<div></div>';
-  for (let d = 1; d <= days; d++) {
-    const key = y + '-' + pad2(m + 1) + '-' + pad2(d);
-    const cls = ['cal-day'];
-    if (key < todayKey) cls.push('past');
-    if (key === todayKey) cls.push('today');
-    if (key === calPicked) cls.push('selected');
-    if (busy[key]) cls.push('has');
-    html += `<button type="button" class="${cls.join(' ')}" aria-label="${formatDate(key)}${busy[key] ? ', has an entry' : ''}" onclick="calPick('${key}')">${d}</button>`;
-  }
-  document.getElementById('cal-grid').innerHTML = html;
-  const picked = list.filter(i => i.date === calPicked);
-  document.getElementById('cal-picked').innerHTML = picked.length
-    ? picked.map(i => diaryRow(i, calPicked < todayKey, false)).join('')
-    : `<div class="cal-picked-empty">${escapeHtml(calPicked === todayKey ? 'Today' : formatDate(calPicked))} ~ nothing in the diary</div>`;
-}
-function renderDiary() {
-  renderCalendar();
-  const list = getDiary().sort(diarySort);
-  const upcoming = list.filter(i => i.date >= todayKey);
-  const past = list.filter(i => i.date < todayKey).reverse();
-  document.getElementById('diary-upcoming').innerHTML = upcoming.length
-    ? upcoming.map(i => diaryRow(i, false, true)).join('')
-    : '<div class="empty-state">Nothing in your diary yet.<br>Add appointments above ~<br>the next week shows on today&#8217;s page.</div>';
-  document.getElementById('diary-past-section').style.display = past.length ? '' : 'none';
-  document.getElementById('diary-past').innerHTML = past.map(i => diaryRow(i, true, true)).join('');
-}
-// The next seven days, shown at the top of today's page.
-function renderComingUp() {
-  const end = new Date(todayKey + 'T12:00:00');
-  end.setDate(end.getDate() + 7);
-  const endKey = dateKey(end);
-  const soon = getDiary().sort(diarySort).filter(i => i.date >= todayKey && i.date <= endKey);
-  document.getElementById('coming-up').classList.toggle('show', soon.length > 0);
-  document.getElementById('coming-up-list').innerHTML = soon.map(i => diaryRow(i, false, false)).join('');
-}
-function addDiary(e) {
-  e.preventDefault();
-  const what = document.getElementById('diary-what');
-  const note = document.getElementById('diary-note');
-  const date = document.getElementById('diary-date');
-  const time = document.getElementById('diary-time');
-  if (!what.value.trim()) { what.focus(); return; }
-  if (!date.value) { date.focus(); return; }
-  const list = getDiary();
-  list.push({
-    id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    date: date.value,
-    time: time.value || '',
-    what: what.value.trim(),
-    note: note.value.trim(),
-  });
-  saveDiary(list);
-  calPicked = date.value;
-  calMonth = new Date(Number(date.value.slice(0, 4)), Number(date.value.slice(5, 7)) - 1, 1, 12);
-  what.value = ''; note.value = ''; time.value = '';
-  what.blur(); note.blur();
-  renderDiary();
-  renderComingUp();
-}
-function removeDiary(id) {
-  const list = getDiary();
-  const item = list.find(i => i.id === id);
-  if (!item) return;
-  if (!confirm('Remove ' + item.what + ' from your diary?')) return;
-  saveDiary(list.filter(i => i.id !== id));
-  renderDiary();
-  renderComingUp();
-}
-
-// ── NOTES ─────────────────────────────────────
-function saveNotes() {
-  localStorage.setItem('pain-journal-notes', document.getElementById('free-notes').value);
-}
-function loadNotes() {
-  const el = document.getElementById('free-notes');
-  if (el) el.value = localStorage.getItem('pain-journal-notes') || '';
-  const d = document.getElementById('notes-date');
-  if (d) d.value = dateKey(new Date());
-}
-// Puts the chosen date into the notes as a heading line, wherever the cursor is.
-function addNoteDate() {
-  const el = document.getElementById('free-notes');
-  const picker = document.getElementById('notes-date');
-  const key = picker.value || dateKey(new Date());
-  const start = el.selectionStart, end = el.selectionEnd;
-  const before = el.value.slice(0, start), after = el.value.slice(end);
-  const lead = before === '' ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-  const text = lead + formatDate(key) + '\n';
-  el.value = before + text + after;
-  const pos = before.length + text.length;
-  el.focus();
-  el.setSelectionRange(pos, pos);
-  saveNotes();
-}
-
-// ── BACKUP, RESTORE, PRINT ────────────────────
-// Everything lives in this browser. These three let you keep a copy of it.
-const NOTES_KEY = 'pain-journal-notes';
-
-function collectAll() {
-  return {
-    app: 'pain-journal',
-    version: 1,
-    exported: new Date().toISOString(),
-    entries: getAllData(),
-    meds: getMeds(),
-    diary: getDiary(),
-    notes: localStorage.getItem(NOTES_KEY) || '',
-  };
-}
-
-function exportJournal() {
-  const name = 'pain-journal-' + dateKey(new Date()) + '.json';
-  const text = JSON.stringify(collectAll(), null, 2);
-  // On a phone the share sheet is friendlier than a download.
-  try {
-    const file = new File([text], name, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: 'Pain Journal backup' }).then(markBackedUp).catch(() => {});
-      return;
-    }
-  } catch (e) { /* fall through to download */ }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  markBackedUp();
-}
-
-// ── KEEPING THE JOURNAL SAFE ──────────────────
-// The browser can clear what it holds. These ask it not to, remind the
-// person to save a backup, and offer a restore when the journal opens empty.
-const LAST_BACKUP_KEY = 'pain-journal-last-backup';
-const BACKUP_SNOOZE_KEY = 'pain-journal-backup-snooze';
-const BACKUP_EVERY_DAYS = 7;
-
-function hasAnything() {
-  return Object.keys(getAllData()).length > 0 || getMeds().length > 0 ||
-         getDiary().length > 0 || !!(localStorage.getItem(NOTES_KEY) || '').trim();
-}
-function daysSince(key) {
-  const then = new Date(key + 'T12:00:00'), now = new Date(dateKey(new Date()) + 'T12:00:00');
-  return Math.round((now - then) / 86400000);
-}
-function markBackedUp() {
-  localStorage.setItem(LAST_BACKUP_KEY, dateKey(new Date()));
-  localStorage.removeItem(BACKUP_SNOOZE_KEY);
-  refreshSafety();
-}
-function snoozeBackup() {
-  localStorage.setItem(BACKUP_SNOOZE_KEY, dateKey(new Date()));
-  refreshSafety();
-}
-function askBrowserToKeep() {
-  try {
-    if (navigator.storage && navigator.storage.persist) {
-      navigator.storage.persisted().then(kept => { if (!kept) navigator.storage.persist(); }).catch(() => {});
-    }
-  } catch (e) { /* older browsers */ }
-}
-function refreshSafety() {
-  const any = hasAnything();
-  const last = localStorage.getItem(LAST_BACKUP_KEY);
-  const snoozed = localStorage.getItem(BACKUP_SNOOZE_KEY) === dateKey(new Date());
-
-  document.getElementById('cover-restore').classList.toggle('show', !any);
-
-  const lastEl = document.getElementById('backup-last');
-  if (lastEl) lastEl.textContent = last ? 'Last backup saved: ' + formatDate(last) : 'No backup saved yet.';
-
-  let text = '';
-  if (any && !snoozed) {
-    if (!last) {
-      if (Object.keys(getAllData()).length >= 2) text = 'You have not saved a backup yet. Save one now and keep the file somewhere safe.';
-    } else if (daysSince(last) >= BACKUP_EVERY_DAYS) {
-      text = 'Your last backup was ' + daysSince(last) + ' days ago. Save a new one and keep the file somewhere safe.';
-    }
-  }
-  document.getElementById('backup-nudge-text').textContent = text;
-  document.getElementById('backup-nudge').classList.toggle('show', !!text);
-}
-
-function importJournal(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    let data;
-    try { data = JSON.parse(reader.result); }
-    catch (e) { alert('That file could not be read.'); input.value = ''; return; }
-    if (!data || data.app !== 'pain-journal' || !data.entries) {
-      alert('That does not look like a Pain Journal backup.');
-      input.value = '';
-      return;
-    }
-    const days = Object.keys(data.entries).length;
-    if (!confirm('Restore ' + days + (days === 1 ? ' day' : ' days') +
-                 '?\n\nAnything already saved on those dates will be replaced. Everything else is kept.')) {
-      input.value = '';
-      return;
-    }
-    // Merge rather than wipe, so restoring never loses what is already here.
-    const all = getAllData();
-    Object.keys(data.entries).forEach(k => { all[k] = data.entries[k]; });
-    saveAllData(all);
-
-    if (Array.isArray(data.meds) && data.meds.length) {
-      const existing = getMeds();
-      const ids = existing.map(m => m.id);
-      saveMeds(existing.concat(data.meds.filter(m => ids.indexOf(m.id) === -1)));
-    }
-
-    if (Array.isArray(data.diary) && data.diary.length) {
-      const existing = getDiary();
-      const ids = existing.map(i => i.id);
-      saveDiary(existing.concat(data.diary.filter(i => ids.indexOf(i.id) === -1)));
-    }
-
-    if (data.notes) {
-      const current = localStorage.getItem(NOTES_KEY) || '';
-      localStorage.setItem(NOTES_KEY,
-        current && current !== data.notes ? current + '\n\n~ ~ ~\n\n' + data.notes : data.notes);
-    }
-
-    input.value = '';
-    currentData = getAllData()[todayKey] || {};
-    renderToday();
-    renderComingUp();
-    loadNotes();
-    refreshSafety();
-    askBrowserToKeep();
-    alert('Restored. ' + days + (days === 1 ? ' day is' : ' days are') + ' back in your journal.');
-  };
-  reader.readAsText(file);
-}
-
-function printJournal() {
-  const all = getAllData();
-  const keys = Object.keys(all).sort().reverse();
-  const diary = getDiary().sort(diarySort).filter(i => i.date >= todayKey);
-  if (!keys.length && !diary.length) { alert('There is nothing to print yet.'); return; }
-  const rowsFor = e => [
-    ['Pain (morning)', e.pain_am ? PAIN_LABELS[e.pain_am] : ''],
-    ['Pain (evening)', e.pain_pm ? PAIN_LABELS[e.pain_pm] : ''],
-    ['Mood', e.mood && MOODS[e.mood] ? MOODS[e.mood].label : ''],
-    ['Sleep', [e.sleepDuration, e.sleepQuality ? SLEEP_LABELS[e.sleepQuality] : ''].filter(Boolean).join(' ~ ')],
-    ['Energy used', e.spoons ? (e.spoons * 10) + '%' : ''],
-    ['Pain sensation', e.painQuality],
-    ['Pain location', e.painLocation],
-    ['Triggers', e.triggers],
-    ['Coping', e.coping],
-    ['Self-care', e.selfCare],
-    ['Food & drink', e.food],
-    ['Medications ticked', takenMedsFor(e).map(m => m.label + (m.time ? ' (' + m.time + ')' : '')).join(', ')],
-    ['Medications', e.medications],
-    ['Changes & glimmers', e.glimmers],
-  ].filter(r => r[1]);
-
-  document.getElementById('print-area').innerHTML =
-    '<h1>Pain Journal</h1>' +
-    '<p class="f">Barbara Ford-Hammond ~ printed ' + formatDateShort(dateKey(new Date())) + '</p>' +
-    (diary.length
-      ? '<div class="day"><h2>Diary ~ coming up</h2>' + diary.map(i =>
-          '<p class="f"><span class="l">' + escapeHtml(formatDate(i.date) + (i.time ? ' ~ ' + i.time : '')) + ':</span> ' +
-          escapeHtml(i.what + (i.note ? ' (' + i.note + ')' : '')) + '</p>').join('') + '</div>'
-      : '') +
-    keys.map(k =>
-      '<div class="day"><h2>' + formatDate(k) + '</h2>' +
-      rowsFor(all[k]).map(r =>
-        '<p class="f"><span class="l">' + r[0] + ':</span> ' + escapeHtml(String(r[1])) + '</p>'
-      ).join('') +
-      '</div>'
-    ).join('');
-  window.print();
-}
-
-// ── START ─────────────────────────────────────
-init();
-loadNotes();
-refreshSafety();
-askBrowserToKeep();
-</script>
-
-</div><!-- end .book -->
-
-<!-- Print view lives outside .book so it can be shown on its own -->
-<div id="print-area"></div>
-
 </body>
 </html>
